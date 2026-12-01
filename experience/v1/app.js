@@ -10,7 +10,8 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
 const uiSound = window.YorollSound;
 const embeddedInSkins=window.parent!==window&&params.get('host')==='skins';
-if(params.has('capture')||embeddedInSkins)document.body.classList.add('capture');
+const galleryPreview=window.parent!==window&&params.get('host')==='gallery';
+if(params.has('capture')||embeddedInSkins||galleryPreview)document.body.classList.add('capture');
 const pages = [
  ['splash','启动'],['home','默认首页'],['cover','封面首页'],['chapters','章节选择'],
  ['tree','剧情树'],['affinity','角色好感度'],['saves','切换存档'],['settings','设置'],['logout','退出登录'],
@@ -726,6 +727,11 @@ async function go(page,{replace=false,skipExit=false,silent=false}={}){
  const url=new URL(location.href);url.searchParams.set('page',page);
  if(replace||embeddedInSkins)history.replaceState({page},'',url);else history.pushState({page},'',url);
  $$('#review-pages button').forEach(b=>{if(b.dataset.route===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ if(galleryPreview){
+  frame.dataset.entryState='ready';
+  bindPageControls();
+  return;
+ }
  window.YorollMusic.setScene(page);
  enterPage();
  timeout(()=>{frame.dataset.entryState='ready';},motionPreference.matches?0:page==='gameover'?2000:page==='cover'?1900:page==='splash'?1800:['result','failure'].includes(page)?1700:page==='chapters'?1600:1100);
@@ -741,7 +747,7 @@ async function go(page,{replace=false,skipExit=false,silent=false}={}){
  $('#review-panel').hidden=true;$('#review-toggle').setAttribute('aria-expanded','false');
 }
 function bindPageControls(){
- if(currentPage==='gameplay'){bindPlaybackSeek();bindPlaybackChrome();}
+ if(currentPage==='gameplay'&&!galleryPreview){bindPlaybackSeek();bindPlaybackChrome();}
  if(currentPage==='affinity')bindAffinity();
  if(currentPage==='chapters')bindChapterRail();
  if(currentPage==='tree'){frame.dataset.treeNode=currentStoryState().node;frame.dataset.treeTransition='ready';bindStoryScroll();}
@@ -1260,6 +1266,10 @@ document.addEventListener('visibilitychange',()=>{
 });
 async function startPreview(){
  const page=params.get('page')||'home';
+ if(galleryPreview){
+  uiSound.setPreviewPaused(true);
+  return go(page,{replace:true,skipExit:true,silent:true});
+ }
  frame.dataset.entryState='preparing';
  try{await window.YorollMusic.prepareEntry(page);}catch{}
  go(page,{replace:true,skipExit:true});

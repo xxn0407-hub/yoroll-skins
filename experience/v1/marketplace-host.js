@@ -45,6 +45,8 @@
     if (!data || data.namespace !== namespace) return;
     if (data.type === 'hello') {
       reportState(true);
+    } else if (data.type === 'set-skin') {
+      window.YorollPreviewSkin.apply(data.skin);
     } else if (data.type === 'navigate' && !isSuite && typeof data.scene === 'string' && Object.hasOwn(renders, data.scene)) {
       go(data.scene, { replace: true }).then(() => reportState(true), () => report('error'));
     } else if (data.type === 'replay') {

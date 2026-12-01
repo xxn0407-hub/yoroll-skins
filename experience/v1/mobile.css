@@ -158,8 +158,8 @@ html.mobile-ui[data-ui-orientation=portrait] .chapter-browser{bottom:calc(var(--
 html.mobile-ui[data-ui-orientation=portrait] .chapter-browser .chapter-summary{flex-direction:column;align-items:stretch;gap:var(--mobile-space-3);}
 html.mobile-ui[data-ui-orientation=portrait] .chapter-info{max-width:100%;}
 html.mobile-ui[data-ui-orientation=portrait] .chapter-info h2{font-size:max(11px,calc(var(--mobile-px)*38));}
-html.mobile-ui[data-ui-orientation=portrait] .chapter-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:var(--mobile-space-2);}
-html.mobile-ui[data-ui-orientation=portrait] .chapter-actions .btn{width:100%;min-width:0;height:calc(var(--mobile-px)*48);}
+html.mobile-ui[data-ui-orientation=portrait] .chapter-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,calc(var(--mobile-px)*180)));gap:var(--mobile-space-2);}
+html.mobile-ui[data-ui-orientation=portrait] .chapter-actions .btn{width:100%;min-width:0;height:calc(var(--mobile-px)*48);padding-inline:min(9px,3cqw);}
 html.mobile-ui[data-ui-orientation=portrait] .chapter-card{width:min(60.8vw,calc(var(--mobile-px)*300));height:auto;aspect-ratio:16/9;}
 html.mobile-ui[data-ui-orientation=portrait] .saves-layout{left:0;right:0;translate:0 0;width:100%;}
 html.mobile-ui[data-ui-orientation=portrait] .saves-grid{gap:var(--mobile-space-3);overflow-x:auto;overflow-y:hidden;padding:16px var(--mobile-right) 16px var(--mobile-left);scroll-snap-type:x proximity;scroll-padding-inline:var(--mobile-left);scrollbar-width:none;touch-action:pan-x;justify-content:flex-start;}
@@ -544,8 +544,6 @@ html.mobile-ui[data-ui-orientation] .home-menu,html.mobile-ui[data-ui-orientatio
 .mobile-ui .setting-row{min-height:44px;gap:var(--mobile-space-2);}
 .mobile-ui .suite-hotspot,.mobile-ui .suite-area-option,.mobile-ui .suite-rhythm-note,.mobile-ui .suite-mole,.mobile-ui .suite-number-pad button{min-width:44px;min-height:44px;}
 .mobile-ui .suite-voice input,.mobile-ui .suite-note-text select{font-size:16px;}
-html.mobile-ui[data-ui-orientation=portrait] .chapter-actions{display:flex;justify-content:flex-start;width:auto;}
-html.mobile-ui[data-ui-orientation=portrait] .chapter-actions .btn{width:calc(var(--mobile-px)*180);flex:0 1 calc(var(--mobile-px)*180);}
 html.mobile-ui[data-ui-orientation=portrait] .choice-options{align-items:center;padding-inline:0;gap:var(--mobile-space-3);}
 html.mobile-ui[data-ui-orientation=portrait] .choice-options>div{width:min(100%,calc(var(--mobile-px)*340));}
 .mobile-ui .suite-choice-grid{max-width:calc(var(--mobile-px)*780);gap:var(--mobile-space-3);}
