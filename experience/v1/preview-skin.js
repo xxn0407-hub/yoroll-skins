@@ -2,7 +2,7 @@
   'use strict';
 
   const root = document.documentElement;
-  const supported = new Set(['nocturne']);
+  const supported = new Set(['nocturne', 'minsu']);
   const query = new URLSearchParams(location.search);
 
   function apply(skin) {

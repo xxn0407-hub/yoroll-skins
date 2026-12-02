@@ -1,0 +1,417 @@
+html[data-skin="minsu"] {
+  --bg: #101a16;
+  --text: #f1e6d0;
+  --muted: #c0b8a1;
+  --quiet: #9b9d8c;
+  --accent: #e6bc80;
+  --line: #cbb08940;
+  --minsu-paper: #dec6a2;
+  --minsu-ink: #222d25;
+  --minsu-red: #da805a;
+  --minsu-serif: "Songti SC", "STSong", Georgia, serif;
+}
+
+/* Home menu and common buttons */
+html[data-skin="minsu"] .game-frame:is([data-page="home"], [data-page="exit"], [data-page="logout"]) .scene-shade {
+  background: url("paper.webp") center / cover;
+  mask-image: linear-gradient(90deg, #000 18%, #000d 39%, #0007 73%, #0004);
+}
+
+html[data-skin="minsu"] .game-frame[data-page="cover"] .scene-shade {
+  background: linear-gradient(90deg, #0b1d16e8, #10221ca1 28%, #10221c1a 64%),
+    linear-gradient(0deg, #07150e87, transparent 43%);
+}
+
+html[data-skin="minsu"] .home-menu button { color: #ddd3bf; }
+
+html[data-skin="minsu"] .home-menu button::before {
+  width: max(2px, calc(var(--p) * 5));
+  height: 36%;
+  top: 32%;
+  background: url("home-idle.png") center / contain no-repeat;
+  border-radius: 0;
+  opacity: .85;
+  transform: none;
+  box-shadow: none;
+}
+
+html[data-skin="minsu"] .home-menu button::after {
+  inset-inline: calc(var(--p) * -12) calc(var(--p) * -52);
+  background: url("home-selection.png") center / 100% 88% no-repeat;
+}
+
+html[data-skin="minsu"] .home-menu:not(:has(button:is(:hover, :focus-visible))) > [data-enter="menu"]:first-child > button::after {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html[data-skin="minsu"] .header-actions [data-route="settings"] {
+  background: url("home-settings.png") center / 50% auto no-repeat;
+}
+
+html[data-skin="minsu"] .header-actions [data-route="settings"] svg { opacity: 0; }
+html[data-skin="minsu"] .header-actions .avatar {
+  background: #132d37 url("default-avatar.webp") center / cover;
+}
+html[data-skin="minsu"] .header-actions .avatar svg { opacity: 0; }
+
+html[data-skin="minsu"] :is(.back-button, .suite-top .back-btn) svg {
+  background-color: currentColor;
+  mask: url("back-arrow.png") left center / 86% auto no-repeat;
+}
+html[data-skin="minsu"] :is(.back-button, .suite-top .back-btn) svg > * { opacity: 0; }
+
+html[data-skin="minsu"] .btn:not(.btn-primary, .btn-glass) {
+  background: url("choice-ink.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  color: var(--text);
+}
+
+html[data-skin="minsu"] .btn:is(.btn-primary, .btn-glass) {
+  background: url("confirm-brush.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  color: #fff0d5;
+  box-shadow: none;
+  text-shadow: 0 1px 4px #170702;
+}
+
+html[data-skin="minsu"] .btn:not(.btn-primary, .btn-glass):is(:hover, :focus-visible) {
+  background-image: url("choice-focus.webp");
+  box-shadow: none;
+}
+
+html[data-skin="minsu"] .btn.btn-glass { animation-name: none; }
+html[data-skin="minsu"] .btn.btn-glass::before { background: none; }
+html[data-skin="minsu"] .btn.btn-glass::after {
+  background: url("confirm-brush.webp") center / 100% 100% no-repeat;
+  filter: brightness(1.22) saturate(1.12);
+}
+html[data-skin="minsu"] .btn:is(.btn-primary, .btn-glass):is(:hover, :focus-visible) {
+  box-shadow: none;
+  filter: brightness(1.2);
+}
+
+/* Chapter rail and story tree */
+html[data-skin="minsu"] .game-frame[data-page="chapters"] .scene-shade {
+  background: linear-gradient(180deg, #0a18137a, transparent 36%, #0b1914c9 74%, #0a1511);
+}
+
+html[data-skin="minsu"] .chapter-info h2 { font-family: var(--minsu-serif); }
+html[data-skin="minsu"] .chapter-info .chapter-desc { color: #e0c8a6; }
+html[data-skin="minsu"] .small-progress span { background: var(--minsu-red); }
+html[data-skin="minsu"] .chapter-actions .btn[data-route="tree"] {
+  background-image: url("tree-brush.webp");
+}
+html[data-skin="minsu"] .chapter-card {
+  border-color: #827766a1;
+  background-color: #17231f;
+}
+html[data-skin="minsu"] .chapter-card .card-label {
+  color: #f0dfc3;
+  background: url("chapter-open.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .chapter-card.is-selected {
+  border-color: #b66243;
+  box-shadow: 0 0 calc(var(--p) * 19) #a03d325c;
+}
+html[data-skin="minsu"] .chapter-card.is-selected::before {
+  background: url("tree-current-frame.png") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .chapter-card.is-selected .card-label {
+  background-image: url("chapter-selected.webp");
+}
+html[data-skin="minsu"] .chapter-card.is-selected .card-label::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--p) * 23);
+  background: url("chapter-pin.png") center / contain no-repeat;
+  pointer-events: none;
+}
+html[data-skin="minsu"] .chapter-card.is-locked .card-label {
+  background-image: url("chapter-locked.webp");
+}
+
+html[data-skin="minsu"] .game-frame[data-page="tree"] .scene-shade {
+  background: url("scroll.webp") center / cover no-repeat;
+}
+html[data-skin="minsu"] .game-frame[data-page="tree"]
+  :is(.back-heading, .back-button) {
+  color: #251911;
+  text-shadow: 0 0 3px #f1dcb58f;
+}
+html[data-skin="minsu"] .game-frame[data-page="tree"]
+  :is(.page-footer, .keycap, .tree-legend, .tree-legend svg, .tree-legend .tree-browse-tip) {
+  color: #f3e7cb;
+  text-shadow: 0 1px 3px #1c140a;
+}
+html[data-skin="minsu"] .game-frame[data-page="tree"] .back-button:is(:hover, :focus-visible, :active) { color: #862e20; }
+html[data-skin="minsu"] .game-frame[data-page="tree"] .keycap { border-color: #e1c7aa85; }
+html[data-skin="minsu"] :is(.tree-link, .tree-origin-line) { stroke: #5e49349c; }
+html[data-skin="minsu"] .tree-route { stroke: #9f3825; }
+html[data-skin="minsu"] .legend-route { background: #9f3825; }
+
+html[data-skin="minsu"] .tree-node::before {
+  background: url("tree-frame.png") center / 100% 100% no-repeat;
+  opacity: .75;
+}
+html[data-skin="minsu"] .tree-node.is-selected {
+  border-color: #a55439;
+  box-shadow: 0 0 calc(var(--p) * 24) #8d362d60;
+}
+html[data-skin="minsu"] .tree-node.is-selected::before {
+  background-image: url("tree-current-frame.png");
+  opacity: 1;
+}
+html[data-skin="minsu"] .tree-node .node-info strong {
+  position: relative;
+  isolation: isolate;
+  color: #271b11;
+}
+html[data-skin="minsu"] .tree-node .node-info strong::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--p) * -4) 0 calc(var(--p) * -7);
+  background: url("tree-name.png") left center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .tree-node.is-selected .node-info strong {
+  color: #fff0d0;
+}
+html[data-skin="minsu"] .tree-node.is-selected .node-info strong::before {
+  background-image: url("tree-name-selected.png");
+}
+html[data-skin="minsu"] .tree-node.is-locked .node-info strong {
+  color: #ede0c4;
+}
+html[data-skin="minsu"] .tree-node.is-locked .node-info strong::before {
+  background: none;
+}
+html[data-skin="minsu"] :is(.tree-node.is-selected, .tree-node.is-route) .node-progress-fill { background: #ead1a1; }
+html[data-skin="minsu"] .tree-node .node-lock {
+  background: url("lock.png") center / 67% auto no-repeat;
+  border-color: transparent;
+}
+html[data-skin="minsu"] .tree-node .node-lock svg { opacity: 0; }
+
+/* Ink material for shared screens, menus, dialogue and notifications */
+html[data-skin="minsu"] .game-frame:is(.settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop, [data-page="pause"]) .scene-shade {
+  background: linear-gradient(0deg, #090f0bb5, transparent 64%), url("paper.webp") center / cover;
+}
+html[data-skin="minsu"] .save-card.selected,
+html[data-skin="minsu"] .affinity-card.is-selected .affinity-surface {
+  border-color: #d09368;
+  box-shadow: 0 0 calc(var(--p) * 24) #af593644;
+}
+html[data-skin="minsu"] .range::-webkit-slider-thumb { background: #e3b77c; }
+html[data-skin="minsu"] :is(.select-button, .playback-speed-toggle) {
+  color: var(--text);
+  background-color: #121d16b7;
+  border-color: #b79a6f63;
+}
+html[data-skin="minsu"] .glass-menu {
+  background: linear-gradient(#0c1713b0, #0c1713e8), url("paper.webp") center / cover;
+  border-color: #c4aa7880;
+}
+html[data-skin="minsu"] .glass-menu button:is([aria-checked="true"], [aria-selected="true"]) {
+  background: #673124ab;
+  border-color: #b4754d6e;
+  color: #fff0d4;
+}
+html[data-skin="minsu"] .glass-menu button:is(:hover, :focus-visible) { background-color: #974b3052; }
+html[data-skin="minsu"] .glass-menu-check { color: #e2ba83; }
+
+html[data-skin="minsu"] .modal-scrim { background: #070f0ac2; }
+html[data-skin="minsu"] .modal {
+  --dialog-edge-light: url("dialog-title.png") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .modal::before { background: url("paper.webp") center / cover; }
+html[data-skin="minsu"] .modal-caption::before {
+  background: url("dialog-title.png") center / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent, #cfb89444 35%, #ead8b84f 50%, #cfb89444 65%, transparent);
+}
+html[data-skin="minsu"] .modal-caption-label { color: #20190f; text-shadow: 0 1px 5px #fff0c980; }
+html[data-skin="minsu"] .modal .modal-actions .btn {
+  background: url("tree-brush.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  color: #f4e0bf;
+}
+html[data-skin="minsu"] .modal-actions .btn[data-action="modal-cancel"] { opacity: .82; }
+html[data-skin="minsu"] .modal .modal-actions .btn:is(:hover, :focus-visible) {
+  background-image: url("tree-brush.webp");
+  opacity: 1;
+  filter: brightness(1.19);
+}
+
+html[data-skin="minsu"] .toast { color: #f2dfbd; }
+html[data-skin="minsu"] .toast-material {
+  background: url("notice-brush.webp") center / 100% 100% no-repeat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-skin="minsu"] .toast-edge { background: none; }
+html[data-skin="minsu"] .toast-mark {
+  background: url("notice-moon.png") center / contain no-repeat;
+  clip-path: none;
+  opacity: 1;
+}
+
+/* Playback, choices and timed actions */
+html[data-skin="minsu"] .game-frame:is([data-page="gameplay"], [data-page="choice"], [data-page="qte"]) .scene-shade,
+html[data-skin="minsu"] .suite-media::after {
+  background: url("playback-ink.webp") center bottom / 100% min(38%, calc(var(--p) * 285)) no-repeat,
+    linear-gradient(180deg, #09150f7a, transparent 32%, transparent 62%, #09120dc7);
+}
+html[data-skin="minsu"] .playback-track > span,
+html[data-skin="minsu"] .suite-progress > span { background: #dbb98e; }
+html[data-skin="minsu"] .playback-track:is(:hover, :focus-within, :active) > span::after,
+html[data-skin="minsu"] .playback-track > span::after {
+  background: url("seek-knob.png") center / cover no-repeat;
+  border-color: transparent;
+}
+html[data-skin="minsu"] :is(#playback-toggle, .suite-transport [data-suite="pause"]) svg {
+  background: url("pause.png") center / contain no-repeat;
+}
+html[data-skin="minsu"] :is(#playback-toggle[aria-label="继续播放"], .suite-transport [data-suite="pause"][aria-label="播放"]) svg {
+  background-image: url("play.png");
+}
+html[data-skin="minsu"] :is(#playback-toggle, .suite-transport [data-suite="pause"]) svg > * { opacity: 0; }
+
+html[data-skin="minsu"] .choice-divider::before,
+html[data-skin="minsu"] .suite-choice-rule {
+  background: url("choice-divider.png") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .choice-divider #choice-progress {
+  background: url("choice-divider-active.png") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .choice-outline { display: none; }
+html[data-skin="minsu"] :is(.choice-option, .suite-choice, .suite-direction) {
+  color: #f2e2c2;
+  background: url("choice-ink.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: 0 1px 4px #130c08;
+}
+html[data-skin="minsu"] :is(.choice-option, .suite-choice, .suite-direction):is(:hover, :focus-visible, .is-chosen, .is-selected) {
+  background: url("choice-focus.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-skin="minsu"] .choice-option::before { background: none; }
+html[data-skin="minsu"] .qte-ring svg { color: #d9bb8b; }
+html[data-skin="minsu"] #qte-progress { stroke: var(--minsu-red); }
+html[data-skin="minsu"] :is(.qte-key, .suite-orb) {
+  border-color: #bb764e9e;
+  background: url("timing-core.webp") center / 100% 100% no-repeat, #28140de0;
+  background-blend-mode: soft-light;
+  color: #fff1d5;
+}
+html[data-skin="minsu"] .qte-key:is(:hover, :focus-visible) { background-color: #6b3020; }
+html[data-skin="minsu"] .suite-orb::before {
+  background: url("timing-ring.png") center / contain no-repeat;
+}
+
+/* Settlement screens use the supplied cloud, ink and seal ornaments. */
+html[data-skin="minsu"] .game-frame:is([data-page="result"], [data-page="failure"]) .scene-shade {
+  background: url("result-ink.webp") right center / auto 100% no-repeat,
+    linear-gradient(90deg, #0c171026, #0c1b16b5 79%, #0c1b16e3);
+}
+html[data-skin="minsu"] .game-frame[data-page="failure"] .failure-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("death-edge.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] :is(.result-layout h1, .gameover-heading h1) {
+  font-family: var(--minsu-serif);
+  font-weight: 500;
+  font-style: normal;
+  color: #e7c491;
+  text-shadow: 0 2px 12px #0c0905b3;
+}
+html[data-skin="minsu"] .result-layout.failure-layout h1 { color: #ef8b69; }
+html[data-skin="minsu"] :is(.result-title-outline, .failure-title-outline, .result-emblem, .gameover-orbit) {
+  opacity: 0;
+  visibility: hidden;
+}
+html[data-skin="minsu"] :is(.result-title-light, .failure-title-glow, .gameover-title-light) {
+  top: calc(var(--p) * -30);
+  background: url("result-cloud.png") right top / calc(var(--p) * 154) auto no-repeat;
+  filter: none;
+}
+html[data-skin="minsu"] :is(.result-title-light, .failure-title-glow)::before,
+html[data-skin="minsu"] :is(.result-title-light, .failure-title-glow)::after,
+html[data-skin="minsu"] .result-title-ray { visibility: hidden; }
+html[data-skin="minsu"] :is(.result-divider, .failure-divider) { background: none; }
+html[data-skin="minsu"] :is(.result-divider, .failure-divider)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--p) * 248);
+  height: calc(var(--p) * 22);
+  translate: -50% -50%;
+  background: url("seal-rule.png") center / contain no-repeat;
+  border-radius: 0;
+  filter: none;
+}
+html[data-skin="minsu"] :is(.result-divider, .failure-divider) > i,
+html[data-skin="minsu"] .result-divider::after { visibility: hidden; }
+html[data-skin="minsu"] .result-copy p { color: #decab0; }
+html[data-skin="minsu"] .game-frame[data-page="gameover"] .scene-shade {
+  background: radial-gradient(ellipse, #1e322654, #09140ee6 84%), url("result-ink.webp") right center / auto 100% no-repeat;
+}
+html[data-skin="minsu"] .gameover-mark { background: url("seal-rule.png") center 65% / 60% auto no-repeat; }
+html[data-skin="minsu"] .gameover-mote::before { background-color: #e0bd85; border-color: #d39a6c; }
+
+/* Scene interaction and playback previews */
+html[data-skin="minsu"] .suite-frame {
+  --suite-gold: #e6b47d;
+  --suite-rim: #c5a67957;
+  --suite-soft: #d4c5ab;
+}
+html[data-skin="minsu"] .suite-shade {
+  background: linear-gradient(90deg, #091510d9, #09151025), url("paper.webp") center / cover;
+}
+html[data-skin="minsu"] .suite-category[aria-current="true"] {
+  background: url("home-selection.png") left center / 100% 85% no-repeat;
+}
+html[data-skin="minsu"] .suite-card { background-color: #192720; border-color: #9b765664; }
+html[data-skin="minsu"] :is(.suite-status, .suite-timed-feedback, .suite-note-panel) {
+  background: url("notice-brush.webp") center / 100% 100% no-repeat;
+  color: #f3e0bf;
+}
+html[data-skin="minsu"] .suite-note-panel { background-image: url("task-paper.webp"); }
+html[data-skin="minsu"] .suite-timer.is-urgent,
+html[data-skin="minsu"] .suite-timed-feedback.is-miss,
+html[data-skin="minsu"] .suite-status.is-failure { color: #f1a084; }
+html[data-skin="minsu"] .suite-hotspot::before {
+  background: url("hotspot-marker.png") center / contain no-repeat;
+  border-color: transparent;
+  rotate: none;
+  scale: 1.75;
+  box-shadow: none;
+}
+html[data-skin="minsu"] .suite-hotspot.is-found::before { background: url("hotspot-marker.png") center / contain no-repeat; }
+html[data-skin="minsu"] .suite-hotspot:is(:hover, :focus-visible)::before {
+  background: url("hotspot-ring.png") center / contain no-repeat;
+}
+html[data-skin="minsu"] .suite-area-option > span {
+  background: url("choice-ink.webp") center / 100% 100% no-repeat;
+  color: #f6e6c8;
+}
+html[data-skin="minsu"] .suite-hotspot .hotspot-label { isolation: isolate; color: #f6e6c8; }
+html[data-skin="minsu"] .suite-hotspot .hotspot-label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--p) * -2) calc(var(--p) * -12);
+  background: url("choice-ink.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="minsu"] .suite-area-option:is(:hover, :focus-visible, .is-selected) {
+  border-color: #c87550;
+  box-shadow: 0 0 calc(var(--p) * 19) #be593f5c;
+}

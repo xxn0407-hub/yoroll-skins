@@ -31,6 +31,7 @@
 
   // Cross between the original story and gameplay surfaces through the marketplace route.
   if (isSuite) {
+    document.body.classList.add('capture');
     document.addEventListener('click', event => {
       if (!event.target.closest('[data-suite="home"]')) return;
       event.preventDefault();
