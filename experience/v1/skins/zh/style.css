@@ -1,0 +1,356 @@
+html[data-skin="zh"] {
+  --bg: #211410;
+  --text: #f5e5c7;
+  --muted: #dbc3a0;
+  --quiet: #ab8c71;
+  --accent: #e8bc77;
+  --line: #dfb77c52;
+  --zh-serif: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif;
+  --zh-shadow: #25150e;
+  --zh-primary: url("action-cinnabar.webp");
+  --zh-secondary: url("choice-normal.webp");
+  --zh-hover: url("choice-hover.webp");
+  --zh-rule: url("choice-rule.webp");
+}
+
+/* Palace photography follows the existing background and card transitions. */
+html[data-skin="zh"] :is(.chapter-background, .chapter-card img, .tree-node img, .save-cover img) {
+  content: url("court.webp");
+  object-position: 60% center !important;
+}
+
+html[data-skin="zh"] :is(.game-frame[data-page="cover"] .scene > img,
+  .chapter-background[data-chapter-index="0"], .chapter-background[data-chapter-index="2"],
+  .chapter-cell:nth-child(odd) img, .tree-node-cell[data-tree-row="1"] img) {
+  content: url("cover.webp");
+  object-position: 68% center !important;
+}
+
+html[data-skin="zh"] .game-frame:is([data-page="gameplay"], [data-page="qte"], [data-page="result"],
+  [data-page="failure"]) .scene > img {
+  content: url("court.webp");
+  object-position: 64% center !important;
+}
+
+html[data-skin="zh"] .cover-wordmark { display: none; }
+
+html[data-skin="zh"] .game-frame [data-enter="heading"] h1,
+html[data-skin="zh"] :is(.home-menu-label, .chapter-info h1, .choice-panel h2, .choice-option, .btn, .suite-question) {
+  font-family: var(--zh-serif);
+}
+
+html[data-skin="zh"] .game-frame[data-page="cover"] .scene-shade {
+  background: linear-gradient(90deg, #170d0beb, #2315108a 38%, transparent 67%),
+    linear-gradient(0deg, #1b100ba3, transparent 42%);
+}
+
+html[data-skin="zh"] .game-frame:is([data-page="home"], [data-page="exit"], [data-page="logout"]) .scene-shade {
+  background: linear-gradient(90deg, #1c100df7 5%, #29160fe6 26%, #391d1592 53%, #1b100c3b 78%),
+    linear-gradient(0deg, #1a0d0ce8, transparent 44%);
+}
+
+html[data-skin="zh"] .home-menu button { color: var(--text); }
+html[data-skin="zh"] .home-menu button::after {
+  background: url("menu-selection.webp") center / 100% 100% no-repeat;
+  inset-block: calc(var(--p) * -14);
+}
+html[data-skin="zh"] .home-menu button::before { background: #e9bd7e; }
+html[data-skin="zh"] .home-menu:not(:has(button:is(:hover, :focus-visible))) > [data-enter="menu"]:first-child > button::after {
+  opacity: .82;
+  filter: none;
+  transform: none;
+}
+
+html[data-skin="zh"] .header-actions .icon-button {
+  color: var(--accent);
+  border-color: #dbb3744a;
+  background: #321f15b8;
+}
+html[data-skin="zh"] .header-actions .account {
+  background: url("avatar-plaque.webp") center / 100% 100% no-repeat;
+  color: var(--text);
+}
+html[data-skin="zh"] .header-actions .avatar {
+  background: url("avatar-icon.webp") center / 54% auto no-repeat;
+  border-color: transparent;
+}
+html[data-skin="zh"] .sound-toggle-button { --zh-sound-icon: url("sound-on.webp"); }
+html[data-skin="zh"] .sound-toggle-button[data-muted="true"] { --zh-sound-icon: url("sound-off.webp"); }
+html[data-skin="zh"] .game-frame .sound-toggle-button {
+  background-image: var(--zh-sound-icon);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 60% auto;
+}
+html[data-skin="zh"] :is(.header-actions .avatar, .sound-toggle-button) svg { visibility: hidden; }
+
+html[data-skin="zh"] :is(.back-button, .suite-top .back-btn) svg {
+  background: url("back.webp") center / contain no-repeat;
+}
+html[data-skin="zh"] :is(.back-button, .suite-top .back-btn) svg > * { visibility: hidden; }
+
+html[data-skin="zh"] .btn {
+  --zh-button: var(--zh-secondary);
+  background: var(--zh-button) center / 100% 100% no-repeat;
+  color: var(--text);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: 0 1px 4px var(--zh-shadow);
+}
+html[data-skin="zh"] .btn.btn-primary { --zh-button: var(--zh-primary); }
+html[data-skin="zh"] .chapter-actions .btn-primary { --zh-button: url("action-jade.webp"); }
+html[data-skin="zh"] .btn.btn-glass {
+  --glass-light-max: .73;
+  animation-name: none;
+  backdrop-filter: none;
+}
+html[data-skin="zh"] .btn.btn-glass::before { background: none; }
+html[data-skin="zh"] .btn.btn-glass::after {
+  background: var(--zh-button) center / 100% 100% no-repeat;
+  filter: brightness(1.24);
+}
+html[data-skin="zh"] .btn:is(:hover, :focus-visible) {
+  background: var(--zh-button) center / 100% 100% no-repeat;
+  border-color: transparent;
+  filter: brightness(1.18);
+}
+
+/* Use the supplied silk and scroll at the template's existing content bounds. */
+html[data-skin="zh"] .game-frame[data-page="chapters"] .scene-shade {
+  background: linear-gradient(0deg, #1c0c08c4, #652e189c 36%, #471a1040 76%),
+    url("silk.webp") center / cover no-repeat;
+  mask-image: linear-gradient(70deg, #000 8%, #000b 52%, #0005 77%, #000b);
+}
+html[data-skin="zh"] .chapter-info .chapter-desc { color: #f1d9b1; }
+html[data-skin="zh"] :is(.small-progress span, .node-progress-fill) {
+  background: linear-gradient(90deg, #a86c3e, #efc887);
+}
+html[data-skin="zh"] .chapter-card {
+  border-color: #d6a26273;
+  border-radius: calc(var(--p) * 5);
+}
+html[data-skin="zh"] .chapter-card.is-selected {
+  border-color: #f1c885;
+  box-shadow: 0 0 calc(var(--p) * 22) #f6b75d50;
+}
+html[data-skin="zh"] .chapter-card .card-label {
+  color: var(--text);
+  font-family: var(--zh-serif);
+}
+
+html[data-skin="zh"] .game-frame[data-page="tree"] .scene-shade {
+  background: linear-gradient(0deg, #3b2015b8, transparent 13%, transparent 87%, #3d2118af),
+    url("scroll.webp") center / cover no-repeat;
+}
+html[data-skin="zh"] [data-page="tree"] :is(.back-heading, .page-footer, .key-hints) {
+  color: #f8e0b4;
+  text-shadow: 0 1px 4px #32170cd9;
+}
+html[data-skin="zh"] [data-page="tree"] :is(.tree-legend, .tree-legend .tree-browse-tip, .tree-legend svg) {
+  color: #ebd3ad;
+}
+html[data-skin="zh"] :is(.tree-link, .tree-origin-line) { stroke: #89704a; }
+html[data-skin="zh"] .tree-route { stroke: #9a462c; }
+html[data-skin="zh"] .legend-route { background: #9a462c; }
+html[data-skin="zh"] .tree-node {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+html[data-skin="zh"] .tree-node img,
+html[data-skin="zh"] .tree-node::after {
+  mask: url("node-mask.webp") center / 91% 87% no-repeat;
+}
+html[data-skin="zh"] .tree-node::after {
+  inset: 0;
+  background: linear-gradient(0deg, #1d130aee, #24130b2b 44%, transparent 65%);
+}
+html[data-skin="zh"] .tree-node::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  z-index: 3;
+  background: url("node-frame.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px #49321dcc);
+  opacity: .9;
+  pointer-events: none;
+}
+html[data-skin="zh"] .tree-node.is-selected::before {
+  background-image: url("node-selected.webp");
+  filter: saturate(.7) brightness(.9);
+}
+html[data-skin="zh"] .tree-node.is-selected { box-shadow: none; }
+html[data-skin="zh"] .tree-node .node-info {
+  inset-inline: 4%;
+  bottom: 4%;
+}
+html[data-skin="zh"] .tree-node.is-locked :is(.node-number, .node-info strong) { color: #d8c1a3; }
+html[data-skin="zh"] .tree-node .node-lock {
+  background: url("lock.webp") center / contain no-repeat;
+  border-color: transparent;
+}
+html[data-skin="zh"] .tree-node .node-lock svg { visibility: hidden; }
+
+html[data-skin="zh"] .game-frame:is(.settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop) .scene-shade {
+  background: linear-gradient(0deg, #1d100cf0, #351c13cd 56%, #37190b80),
+    url("silk.webp") center / cover no-repeat;
+}
+html[data-skin="zh"] :is(.save-card, .affinity-surface) { border-color: #be8d595c; }
+html[data-skin="zh"] :is(.save-card.selected, .affinity-card.is-selected .affinity-surface) {
+  border-color: #e6b97a;
+  box-shadow: 0 0 calc(var(--p) * 25) #e7ac6244;
+}
+html[data-skin="zh"] :is(.setting-row, .setting-row output, .settings-note) { color: #edd8b8; }
+html[data-skin="zh"] .range::-webkit-slider-thumb { background: #edc788; }
+
+/* Dialogs and notifications keep the shared timing and veil. */
+html[data-skin="zh"] .glass-menu { background: #2a1811f5; border-color: #d6aa7080; }
+html[data-skin="zh"] .glass-menu button:is([aria-checked="true"], [aria-selected="true"]) {
+  color: #ffe6b5;
+  background: #b47b3f38;
+}
+html[data-skin="zh"] .modal-scrim { background: #150d0ac2; }
+html[data-skin="zh"] .modal {
+  --dialog-edge-light: linear-gradient(90deg, transparent, #edc58c6e 50%, transparent);
+}
+html[data-skin="zh"] .modal::before {
+  background: linear-gradient(90deg, transparent, #865a3b59 24%, #ae815e62 50%, #865a3b59 76%, transparent);
+}
+html[data-skin="zh"] .modal-caption::before {
+  background: linear-gradient(90deg, transparent, #f0cc9d37 24%, #f0d8b280 50%, #f0cc9d37 76%, transparent);
+}
+html[data-skin="zh"] .modal-caption-label { color: #ffe8bc; }
+html[data-skin="zh"] .toast-material {
+  background: url("toast-neutral.webp") center / 100% 100% no-repeat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-skin="zh"] .toast-edge { background: none; }
+html[data-skin="zh"] .toast-mark {
+  background: url("crest.webp") center / contain no-repeat;
+  clip-path: none;
+}
+html[data-skin="zh"] .toast-copy { color: var(--text); }
+
+/* Playback and QTE controls */
+html[data-skin="zh"] .playback-bar {
+  background: url("playback-shade.webp") center bottom / 100% 100% no-repeat;
+}
+html[data-skin="zh"] :is(.playback-track > span, .suite-progress > span) {
+  background: #e2ad61;
+}
+html[data-skin="zh"] .playback-track > span::after {
+  background: url("playback-knob.webp") center / 185% auto no-repeat, #e8be7f;
+  border-color: #f3d4a1;
+}
+html[data-skin="zh"] .choice-divider::before,
+html[data-skin="zh"] :is(.choice-divider #choice-progress, .suite-choice-rule) {
+  background: var(--zh-rule) center / 100% auto no-repeat;
+}
+html[data-skin="zh"] .choice-outline { visibility: hidden; }
+html[data-skin="zh"] :is(.choice-option, .suite-choice) {
+  background: var(--zh-secondary) center / 100% 100% no-repeat;
+  color: var(--text);
+  text-shadow: 0 1px 4px var(--zh-shadow);
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-skin="zh"] :is(.choice-option, .suite-choice):is(:hover, :focus-visible) {
+  background: var(--zh-hover) center / 100% 100% no-repeat;
+  border-color: transparent;
+}
+html[data-skin="zh"] :is(.choice-option.is-chosen, .suite-choice.is-selected) {
+  background: url("choice-selected.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="zh"] .choice-option::before { background: none; }
+html[data-skin="zh"] #qte-progress { stroke: #ebbe77; }
+html[data-skin="zh"] :is(.qte-key, .suite-orb, .qte-key:hover) {
+  background: url("qte-token.webp") center / contain no-repeat;
+  border-color: transparent;
+  color: #fff1d5;
+  text-shadow: 0 1px 5px #4c2b1b;
+}
+html[data-skin="zh"] .qte-key {
+  font-family: var(--zh-serif);
+  font-size: calc(var(--p) * 28);
+  white-space: nowrap;
+}
+
+/* Completion, failure and final chapter retain their original sequences. */
+html[data-skin="zh"] .game-frame[data-page="result"] .scene-shade {
+  background: url("result-curves.webp") center bottom / 100% auto no-repeat,
+    url("result-veil.webp") center / cover no-repeat,
+    linear-gradient(90deg, transparent 28%, #170c0c7a 68%, #170c0cba);
+}
+html[data-skin="zh"] #result-title {
+  background: url("result-stamp.webp") center / auto 92% no-repeat;
+  color: transparent;
+  text-shadow: none;
+}
+html[data-skin="zh"] .result-emblem:not(.failure-emblem) { visibility: hidden; }
+html[data-skin="zh"] .game-frame[data-page="failure"] .scene-shade {
+  background: url("failure-veil.webp") center / cover no-repeat,
+    linear-gradient(90deg, #1e110b14, #180e0de0 67%);
+}
+html[data-skin="zh"] .failure-layout h1 { color: #edc3aa; }
+html[data-skin="zh"] .result-copy p { color: var(--text); }
+html[data-skin="zh"] .game-frame[data-page="gameover"] .scene-shade {
+  background: linear-gradient(0deg, #1a0c09e6, #160b09ab 46%, #1d0d0a65);
+}
+html[data-skin="zh"] .gameover-title-group::before {
+  content: "";
+  position: absolute;
+  inset: -49% -13%;
+  background: url("end-plaque.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html[data-skin="zh"] .gameover-heading h1 {
+  color: #f4d39a;
+  font-family: var(--zh-serif);
+  text-shadow: 0 0 calc(var(--p) * 28) #daa86157;
+}
+html[data-skin="zh"] .gameover-halo {
+  background: radial-gradient(ellipse, #f4cc9345, #b3603022 44%, transparent 70%);
+}
+html[data-skin="zh"] :is(.gameover-particle-field, .gameover-diamonds) {
+  filter: sepia(.9) saturate(1.32);
+}
+
+/* Gameplay shares the same ornaments without changing any media or hit regions. */
+html[data-skin="zh"] .suite-frame {
+  --suite-gold: #e8bc77;
+  --suite-rim: #ce9e635c;
+  --suite-soft: #f0dfc4;
+}
+html[data-skin="zh"] .suite-frame[data-mode="library"] .suite-shade {
+  background: linear-gradient(90deg, #21120ce8, #21120c82), url("silk.webp") center / cover;
+}
+html[data-skin="zh"] .suite-card { background: #2a1b13eb; border-color: #b784506b; }
+html[data-skin="zh"] .suite-category[aria-current="true"] { color: #f4d094; }
+html[data-skin="zh"] .suite-timer {
+  background: url("quest-plaque.webp") center / 100% 100% no-repeat;
+  color: #392514;
+  padding: calc(var(--p) * 16) calc(var(--p) * 22) calc(var(--p) * 5);
+}
+html[data-skin="zh"] .suite-hotspot::before {
+  background: url("hotspot-marker.webp") center / contain no-repeat;
+  border-color: transparent;
+  rotate: none;
+  scale: 1.5;
+}
+html[data-skin="zh"] .suite-hotspot:is(:hover, :focus-visible)::before {
+  background: url("hotspot-marker.webp") center / contain no-repeat;
+  filter: brightness(1.4);
+}
+html[data-skin="zh"] :is(.suite-hotspot .hotspot-label, .suite-area-option > span) {
+  background: url("hotspot-label.webp") center / 100% 100% no-repeat;
+  color: #402309;
+  text-shadow: none;
+  padding-inline: calc(var(--p) * 14);
+}
+html[data-skin="zh"] .suite-area-option:is(:hover, .is-selected) { border-color: #edc17f; }
+html[data-skin="zh"] :is(.suite-note-panel, .suite-timed-feedback) {
+  background: url("toast-jade.webp") center / 100% 100% no-repeat;
+  color: #f1e6c7;
+}

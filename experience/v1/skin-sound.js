@@ -15,6 +15,11 @@
       partials: [[1, 1, 1.05], [2, .16, 2.7], [2.73, .12, 5.8], [4, .07, 9]],
       texture: .002,
     },
+    zh: {
+      fundamental: 164.81,
+      partials: [[1, 1, .86], [1.51, .21, 2.9], [2.42, .13, 5.6], [3.31, .04, 8.7]],
+      texture: .0018,
+    },
   };
 
   // Duration, attack, level and pitches in semitones. Notes in a cue resonate together.

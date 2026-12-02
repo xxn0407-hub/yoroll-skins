@@ -2,7 +2,7 @@
   'use strict';
 
   const root = document.documentElement;
-  const supported = new Set(['nocturne', 'minsu', 'meinv']);
+  const supported = new Set(['nocturne', 'minsu', 'meinv', 'zh']);
   const query = new URLSearchParams(location.search);
 
   function href(path) {
