@@ -1,0 +1,20 @@
+/* The original image elements carry the chapter and scene transitions. */
+html[data-skin="nocturne"] .game-frame img:is([src$="/nocturne-cover.webp"], [src$="/chapter-night.webp"]) {
+  content: url("citadel.webp");
+  object-position: 78% center !important;
+}
+
+html[data-skin="nocturne"] .game-frame img[src$="/garage.jpg"] {
+  content: url("forest.webp");
+  object-position: 72% center !important;
+}
+
+html[data-skin="nocturne"] .game-frame img[src$="/chapter-mountain.webp"] {
+  content: url("ridge.webp");
+  object-position: 66% center !important;
+}
+
+html[data-skin="nocturne"] .game-frame img[src$="/chapter-harbor.webp"] {
+  content: url("harbor.webp");
+  object-position: 72% center !important;
+}
