@@ -1,0 +1,261 @@
+html[data-skin="meinv"] {
+  --bg: #17152f;
+  --text: #fbecfa;
+  --muted: #c8bbd4;
+  --quiet: #ac9cbb;
+  --accent: #f0aed6;
+  --line: #d5a8d348;
+}
+
+/* Skin artwork stays on the existing image elements and their transitions. */
+html[data-skin="meinv"] .game-frame[data-page="cover"] .scene > img {
+  content: url("cover.webp");
+  object-position: 64% center;
+}
+
+html[data-skin="meinv"] .cover-wordmark { visibility: hidden; }
+html[data-skin="meinv"] :is(.chapter-background, .chapter-card img, .tree-node img, .save-cover img) {
+  content: url("letter.webp");
+}
+html[data-skin="meinv"] :is(.chapter-background[data-chapter-index="0"], .chapter-background[data-chapter-index="2"],
+  .chapter-cell:nth-child(odd) img, .tree-node-cell[data-tree-row="1"] img) {
+  content: url("cover.webp");
+  object-position: 64% center !important;
+}
+html[data-skin="meinv"] .tree-node.is-locked img {
+  content: url("locked-node.webp");
+  opacity: .45;
+}
+
+/* Home and shared controls */
+html[data-skin="meinv"] .game-frame:is([data-page="home"], [data-page="exit"], [data-page="logout"]) .scene-shade {
+  background: linear-gradient(90deg, #1c163ac7, #271a4876 42%, #19133130), url("menu-light.webp") center / cover;
+  mask-image: linear-gradient(90deg, #000 20%, #000d 46%, #0005 88%, #0003);
+}
+html[data-skin="meinv"] .game-frame[data-page="cover"] .scene-shade {
+  background: linear-gradient(90deg, #131229ed, #1c153493 34%, #110d2e0c 66%),
+    linear-gradient(0deg, #100d24bb, transparent 58%);
+}
+html[data-skin="meinv"] .home-menu button { color: #e9d9ee; }
+html[data-skin="meinv"] .home-menu button::after {
+  inset-inline: calc(var(--p) * -14) calc(var(--p) * -55);
+  background: url("button-rose.webp") left center / 100% 100% no-repeat;
+}
+html[data-skin="meinv"] .home-menu button::before {
+  left: calc(var(--p) * -30);
+  top: 50%;
+  width: calc(var(--p) * 23);
+  height: calc(var(--p) * 23);
+  margin-top: calc(var(--p) * -11.5);
+  border-radius: 0;
+  background: var(--menu-icon, url("star.png")) center / contain no-repeat;
+  opacity: 1;
+  box-shadow: none;
+  transform: none;
+}
+html[data-skin="meinv"] .home-menu button:is(:hover, :focus-visible)::before { box-shadow: none; }
+html.mobile-ui[data-skin="meinv"] .home-menu button::before {
+  left: calc(var(--p) * -15);
+  width: calc(var(--p) * 14);
+}
+html[data-skin="meinv"] .home-menu [data-route="chapters"] { --menu-icon: url("menu-chapters.png"); }
+html[data-skin="meinv"] .home-menu [data-route="affinity"] { --menu-icon: url("menu-characters.png"); }
+html[data-skin="meinv"] .home-menu [data-route="saves"] { --menu-icon: url("menu-saves.png"); }
+html[data-skin="meinv"] .home-menu [data-route="exit"] { --menu-icon: url("menu-exit.png"); }
+html[data-skin="meinv"] .home-menu:not(:has(button:is(:hover, :focus-visible))) > [data-enter="menu"]:first-child > button::after {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+html[data-skin="meinv"] .header-actions [data-route="settings"] {
+  background: url("settings.png") center / 55% auto no-repeat, url("profile-fill.png") center / contain no-repeat;
+}
+html[data-skin="meinv"] :is(.header-actions [data-route="settings"], .header-actions .avatar) svg { opacity: 0; }
+html[data-skin="meinv"] .header-actions .avatar {
+  background: url("profile-icon.png") center / 61% auto no-repeat, url("profile-fill.png") center / contain no-repeat;
+}
+html[data-skin="meinv"] :is(.back-button, .suite-top .back-btn) svg {
+  background: url("back-glow.webp") left center / contain no-repeat;
+}
+html[data-skin="meinv"] :is(.back-button, .suite-top .back-btn) svg > * { opacity: 0; }
+html[data-skin="meinv"] .btn:not(.btn-primary, .btn-glass) {
+  color: var(--text);
+  background: url("button-blue.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-skin="meinv"] .btn:is(.btn-primary, .btn-glass) {
+  color: #fff0f9;
+  background: url("button-rose.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: 0 0 7px #ee88c47d;
+}
+html[data-skin="meinv"] .btn.btn-glass { animation-name: none; }
+html[data-skin="meinv"] .btn.btn-glass::before { background: none; }
+html[data-skin="meinv"] .btn.btn-glass::after {
+  background: url("button-rose.webp") center / 100% 100% no-repeat;
+  filter: brightness(1.24);
+}
+html[data-skin="meinv"] .btn:is(:hover, :focus-visible) { filter: brightness(1.16); }
+
+/* Chapter rail and tree use the same card sizes and scroll surfaces. */
+html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene-shade {
+  background: linear-gradient(0deg, #14142ff2, #19143493 34%, #110c2410 68%),
+    url("chapter-haze.webp") center / cover no-repeat;
+  opacity: .77;
+  mask-image: linear-gradient(0deg, #000 30%, #0009 67%, #0003);
+}
+html[data-skin="meinv"] .chapter-info .chapter-desc { color: #ecd5ed; }
+html[data-skin="meinv"] :is(.small-progress span, .node-progress-fill) { background: #f0a1d1; }
+html[data-skin="meinv"] .chapter-card {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-skin="meinv"] .chapter-card img {
+  mask: url("chapter-mask.png") center / 94% 100% no-repeat;
+}
+html[data-skin="meinv"] .chapter-card.is-selected::before {
+  background: url("chapter-frame.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="meinv"] .chapter-card::after { background: none; }
+html[data-skin="meinv"] .chapter-card .card-label { color: #ffe9f8; text-shadow: 0 1px 5px #130825; }
+
+html[data-skin="meinv"] .game-frame:is(.tree-backdrop, .settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop) .scene-shade {
+  background: linear-gradient(180deg, #15132a59, #17122d36 70%, #120f21c4), url("city-haze.webp") center / cover;
+}
+html[data-skin="meinv"] :is(.tree-link, .tree-origin-line) { stroke: #6c96c28f; }
+html[data-skin="meinv"] .tree-route { stroke: #7db4e9; }
+html[data-skin="meinv"] .legend-route { background: #7db4e9; }
+html[data-skin="meinv"] :is(.tree-node.is-selected, .save-card.selected, .affinity-card.is-selected .affinity-surface) {
+  border-color: #e9a7d8;
+  box-shadow: 0 0 calc(var(--p) * 25) #ec87d356;
+}
+html[data-skin="meinv"] .tree-node.is-selected .node-progress-fill { background: #f2b9df; }
+html[data-skin="meinv"] .tree-node .node-lock {
+  background: url("lock.png") center / 65% auto no-repeat;
+  border-color: transparent;
+}
+html[data-skin="meinv"] .tree-node .node-lock svg { opacity: 0; }
+
+/* Dialogs, menus and notifications */
+html[data-skin="meinv"] .glass-menu { background: #2b2344f5; border-color: #dda4d264; }
+html[data-skin="meinv"] .glass-menu button:is([aria-checked="true"], [aria-selected="true"]) {
+  color: #fff3fc;
+  background: #9c547e63;
+}
+html[data-skin="meinv"] .range::-webkit-slider-thumb { background: #ebafd8; }
+html[data-skin="meinv"] .modal-scrim { background: #130e24b9; }
+html[data-skin="meinv"] .modal { --dialog-edge-light: linear-gradient(90deg, transparent, #e19cd94d 50%, transparent); }
+html[data-skin="meinv"] .modal::before { background: url("dialog-panel.webp") center / 100% 100% no-repeat; }
+html[data-skin="meinv"] .modal-caption::before {
+  background: url("dialog-heading.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="meinv"] .modal-caption-label { color: #321739; }
+html[data-skin="meinv"] .modal .modal-actions [data-action="modal-cancel"] {
+  background: url("button-blue.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+}
+html[data-skin="meinv"] .toast-material {
+  background: url("notice.webp") center / 100% 100% no-repeat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-skin="meinv"] .toast-edge { background: none; }
+html[data-skin="meinv"] .toast-mark {
+  background: url("star.png") center / contain no-repeat;
+  clip-path: none;
+}
+
+/* Choices, quick actions and playback */
+html[data-skin="meinv"] .playback-track > span,
+html[data-skin="meinv"] .suite-progress > span { background: #edb2da; }
+html[data-skin="meinv"] .playback-track > span::after {
+  background: #f6dcf5;
+  border-color: #edb9de;
+  box-shadow: 0 0 calc(var(--p) * 7) #eaaaeb80;
+}
+html[data-skin="meinv"] .choice-divider::before,
+html[data-skin="meinv"] .choice-divider #choice-progress,
+html[data-skin="meinv"] .suite-choice-rule {
+  background: url("choice-divider.png") center / 100% auto no-repeat;
+}
+html[data-skin="meinv"] .choice-outline { display: none; }
+html[data-skin="meinv"] .choice-option {
+  background: url("button-rose.webp") center / 100% 100% no-repeat;
+  color: #ffebfa;
+  text-shadow: 0 1px 5px #2d133a;
+}
+html[data-skin="meinv"] .choice-option:is(:hover, :focus-visible, .is-chosen) {
+  background: url("button-rose.webp") center / 100% 100% no-repeat;
+  filter: brightness(1.26);
+}
+html[data-skin="meinv"] .choice-option::before { background: none; }
+html[data-skin="meinv"] #qte-progress { stroke: #ecaad3; }
+html[data-skin="meinv"] :is(.qte-key, .suite-orb) {
+  background: #342749 url("timing-ring.png") center / contain no-repeat;
+  border-color: #e4c7e466;
+  color: #fff0fa;
+}
+html[data-skin="meinv"] .suite-orb::before {
+  background: url("timing-center.png") center / 32% auto no-repeat;
+}
+
+/* Settlement screens */
+html[data-skin="meinv"] .game-frame:is([data-page="result"], [data-page="failure"], [data-page="gameover"]) .scene-shade {
+  background: url("result-veil.webp") right center / auto 100% no-repeat,
+    linear-gradient(0deg, #1a112bbd, transparent 50%);
+}
+html[data-skin="meinv"] :is(.result-layout h1, .gameover-heading h1) {
+  color: #fae4f7;
+  text-shadow: 0 2px 14px #381447a1;
+}
+html[data-skin="meinv"] .result-copy p { color: #e4d5ed; }
+html[data-skin="meinv"] :is(.result-emblem, .failure-title-outline) { visibility: hidden; }
+html[data-skin="meinv"] :is(.result-divider, .failure-divider) {
+  background: url("result-rule.png") center / 100% 100% no-repeat;
+}
+html[data-skin="meinv"] :is(.result-divider, .failure-divider) i { visibility: hidden; }
+html[data-skin="meinv"] :is(.result-atmosphere, .gameover-particle-field, .result-title-light) {
+  filter: hue-rotate(278deg) saturate(.72);
+}
+
+/* Playtest surfaces retain the original gameplay and media. */
+html[data-skin="meinv"] .suite-frame {
+  --suite-gold: #ebadd7;
+  --suite-rim: #d5a8d351;
+  --suite-soft: #e1d0eb;
+}
+html[data-skin="meinv"] .suite-shade {
+  background: linear-gradient(90deg, #17112ed9, #1d123536), url("city-haze.webp") center / cover;
+}
+html[data-skin="meinv"] .suite-card { background: #221838; border-color: #d099c651; }
+html[data-skin="meinv"] .suite-category[aria-current="true"] { color: #ffd9f1; }
+html[data-skin="meinv"] .suite-choice {
+  background: url("option.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+  color: #f1e0f1;
+}
+html[data-skin="meinv"] .suite-choice:is(:hover, :focus-visible) {
+  background: url("option-selected.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+}
+html[data-skin="meinv"] :is(.suite-status, .suite-note-panel, .suite-timed-feedback) {
+  background: url("notice.webp") center / 100% 100% no-repeat;
+  color: #ffdef5;
+}
+html[data-skin="meinv"] .suite-hotspot::before {
+  background: url("point-arrow.png") center / contain no-repeat;
+  border: 0;
+  rotate: none;
+  scale: 1.8;
+}
+html[data-skin="meinv"] .suite-hotspot:is(:hover, :focus-visible)::before {
+  background: url("point-arrow.png") center / contain no-repeat;
+  filter: brightness(1.3);
+}
+html[data-skin="meinv"] :is(.suite-hotspot .hotspot-label, .suite-area-option > span) {
+  background: url("point-label.webp") center / 100% 100% no-repeat;
+  color: #fff0fa;
+}

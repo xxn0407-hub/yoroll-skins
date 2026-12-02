@@ -7,6 +7,7 @@ window.YorollSound = (() => {
  const deathRevision = 'death-glitch-resonance-20261114';
  const gameoverRevision = 'gameover-resonance-20261114';
  const names = ['hover','click','select','chapter','back','transition','open','confirm','success','locked','death','gameover'];
+ const skinSound=window.YorollSkinSound;
  const buffers = new Map();
  const voices = new Set();
  const lastPlayed = new Map();
@@ -273,10 +274,13 @@ window.YorollSound = (() => {
   const uiToken=(ui||result)&&!sequence?++uiEpoch:uiEpoch;
   if(ui&&!sequence)lastUi={name,time:requested,priority:uiPriority[name]};
   const run=()=>{
-   if(!context||context.state!=='running'||muted||volume===0||!isActive()||!buffers.has(name))return false;
+   if(!context||context.state!=='running'||muted||volume===0||!isActive())return false;
    if(epoch!==voiceEpoch||channelToken!==(channelEpoch.get(channel)||0))return false;
    if(!sequence&&(ui&&uiToken!==uiEpoch||hover&&performance.now()<hoverBlockedUntil))return false;
    if(performance.now()-requested>200)return false; // Never replay stale interactions after a slow load.
+   const themedBuffer=skinSound?.buffer(context,name);
+   const cueBuffer=themedBuffer||buffers.get(name);
+   if(!cueBuffer)return false;
    if(!sequence){
     previewId++;
     for(const voice of voices){
@@ -293,11 +297,10 @@ window.YorollSound = (() => {
    }
    const active=[...voices].filter(voice=>!voice.stopping);
    if(active.length>=6)stopVoice(active[0]);
-   const source=context.createBufferSource();source.buffer=buffers.get(name);
-   // Use the original hover timbre, lowered for unavailable nodes.
-   if(name==='locked')source.playbackRate.value=.5;
+   const source=context.createBufferSource();source.buffer=cueBuffer;
+   if(name==='locked'&&!themedBuffer)source.playbackRate.value=.5;
    const back=name==='back';
-   if(back)source.playbackRate.value=backPolicy.rate;
+   if(back&&!themedBuffer)source.playbackRate.value=backPolicy.rate;
    const gain=context.createGain(),cueGain=Math.max(0,Math.min(1,level))*(hover?hoverPolicy.gain:back?backPolicy.gain:1);
    const startAt=context.currentTime+Math.max(0,delay,back?backPolicy.leadSeconds:0);
    gain.gain.value=back?0:cueGain;
@@ -312,18 +315,19 @@ window.YorollSound = (() => {
    source.connect(gain);gain.connect(output);
    const voice={source,gain,channel,group:ui?'ui':channel,sequence,stopping:false,ducked:false};voices.add(voice);
    source.onended=()=>{releaseVoice(voice);publish();};
-   if(back)source.start(startAt,0,backPolicy.durationSeconds*backPolicy.rate);
+   if(back)source.start(startAt,0,backPolicy.durationSeconds*source.playbackRate.value);
    else source.start(startAt);
    if(hover)lastHoverStarted=performance.now();
    lastCue=name;total++;counts[name]=(counts[name]||0)+1;publish();
    return true;
   };
-  if(!buffers.has(name)||context?.state!=='running'){
+  if((!buffers.has(name)&&!skinSound?.hasCue(name))||context?.state!=='running'){
    syncActivity();Promise.all([loading,contextChange]).then(run).catch(()=>{});
    return false;
   }
   return run();
  }
+ document.addEventListener('yoroll:skin-change',()=>stopAll());
  async function audition(){
   stopAll();const request=previewId;
   await unlock();

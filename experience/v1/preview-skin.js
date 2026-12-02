@@ -2,7 +2,7 @@
   'use strict';
 
   const root = document.documentElement;
-  const supported = new Set(['nocturne', 'minsu']);
+  const supported = new Set(['nocturne', 'minsu', 'meinv']);
   const query = new URLSearchParams(location.search);
 
   function href(path) {
@@ -22,6 +22,7 @@
     root.dataset.skin = skin;
     history.replaceState(history.state, '', href(location.href));
     syncLinks();
+    document.dispatchEvent(new CustomEvent('yoroll:skin-change', { detail: { skin } }));
   }
 
   root.dataset.skin = supported.has(query.get('skin')) ? query.get('skin') : 'nocturne';

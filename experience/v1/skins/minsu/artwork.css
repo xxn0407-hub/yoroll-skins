@@ -1,0 +1,12 @@
+html[data-skin="minsu"] .game-frame[data-page="cover"] .scene > img,
+html[data-skin="minsu"] :is(.chapter-background, .chapter-card img, .tree-node img, .save-cover img) {
+  content: url("inn.webp");
+  object-position: 62% center !important;
+}
+
+html[data-skin="minsu"] .chapter-cell:nth-child(even) img,
+html[data-skin="minsu"] .tree-node-cell[data-tree-row="1"] img {
+  filter: brightness(.82) saturate(.82);
+}
+
+html[data-skin="minsu"] .cover-wordmark { visibility: hidden; }

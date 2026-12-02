@@ -13,6 +13,8 @@
   failure:{channel:'gameplay-result',throttle:650,replace:true}
  };
  const scriptRoot=new URL('./',document.currentScript.src);
+ const originalImageAudio=new URL(`assets/audio/image-audio.wav?v=${revision}`,scriptRoot).href;
+ const currentImageAudio=()=>window.YorollSkinSound?.imageAudio()||originalImageAudio;
  sound.registerCues(Object.fromEntries(Object.entries(cues).map(([event,options])=>[
   `game-${event}`,{...options,channel:options.channel||'gameplay-action',
    file:new URL(`assets/audio/${event}.wav?v=${revision}`,scriptRoot).href}
@@ -52,8 +54,17 @@
  }
  function sync(){document.querySelectorAll('audio[data-audio-policy],video[data-audio-policy]').forEach(syncMedia);}
  document.addEventListener('ui-audio-state',sync);
+ document.addEventListener('yoroll:skin-change',()=>{
+  document.querySelectorAll('audio[data-audio-policy="theme-media"]').forEach(media=>{
+   const next=currentImageAudio();
+   if(media.src===next)return;
+   const position=media.currentTime,playing=!media.paused,rate=media.playbackRate;
+   media.src=next;media.currentTime=position;media.playbackRate=rate;
+   if(playing)media.play().catch(()=>{});
+  });
+ });
  document.documentElement.dataset.gameplayAudioRevision=revision;
  window.YorollPlayAudio=Object.freeze({revision,policy,play,clear,protectMedia,sync,
   events:Object.freeze(Object.keys(cues)),inputEvents:Object.freeze(Object.keys(cues).filter(event=>!['start','success','failure'].includes(event))),
-  imageAudio:new URL(`assets/audio/image-audio.wav?v=${revision}`,scriptRoot).href});
+  get imageAudio(){return currentImageAudio();}});
 })();

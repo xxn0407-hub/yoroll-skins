@@ -120,7 +120,7 @@ window.YorollMusic = (() => {
    try{previous.source.stop(now+.13);}catch{}
   }
   forceOpening=false;hasStarted=true;hasFinished=false;
-  const source=context.createBufferSource();source.buffer=buffer;source.loop=false;
+  const source=context.createBufferSource();source.buffer=window.YorollSkinSound?.buffer(context,'opening')||buffer;source.loop=false;
   const gain=context.createGain(),tailGain=context.createGain(),start=context.currentTime+.03;
   gain.gain.value=0;gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(1,start+.7);
   scheduleTail(tailGain.gain,start,offset);
@@ -155,6 +155,16 @@ window.YorollMusic = (() => {
   forceOpening=true;hasFinished=false;resumePosition=0;restoredFromStorage=false;
   if(wanted){load();maybeStart();}publish();
  }
+ document.addEventListener('yoroll:skin-change',()=>{
+  if(!voice)return;
+  const previous=voice,now=context.currentTime;
+  checkpoint(true);
+  resumePosition=timelineOf(previous);
+  previous.stopping=true;voice=null;clearTicker();
+  holdGain(previous.gain.gain,now);previous.gain.gain.linearRampToValueAtTime(0,now+.12);
+  try{previous.source.stop(now+.13);}catch{}
+  maybeStart();publish();
+ });
  document.addEventListener('ui-audio-state',()=>{if(wanted){load();maybeStart();}publish();});
  document.addEventListener('preview-audio-activity',event=>{if(!event.detail.active)checkpoint(true);else maybeStart();publish();});
  window.addEventListener('pagehide',()=>checkpoint(true));
