@@ -1,0 +1,318 @@
+/* The play action is separated from the bottom-left navigation in the reference. */
+html[data-skin="meinv"] .game-frame:is([data-page="home"], [data-page="exit"], [data-page="logout"]) .scene-shade {
+  background: linear-gradient(0deg, #21172bb0, transparent 60%), url("menu-light.webp") center / cover no-repeat;
+  mask-image: none;
+}
+html[data-skin="meinv"] .game-frame:is([data-page="home"], [data-page="exit"], [data-page="logout"]) :is(.scene-wall, .left-blur) {
+  visibility: hidden;
+}
+html[data-skin="meinv"] .game-frame .home-menu {
+  inset: auto var(--safe) calc(var(--p) * 54);
+  gap: calc(var(--p) * 13);
+  pointer-events: none;
+}
+html[data-skin="meinv"] .game-frame .home-menu button { pointer-events: auto; }
+html[data-skin="meinv"] .home-item--gameplay {
+  position: absolute;
+  bottom: calc(var(--p) * 18);
+  right: 0;
+}
+html[data-skin="meinv"] .home-menu .home-item--gameplay button {
+  justify-content: center;
+  width: calc(var(--p) * 335);
+  height: calc(var(--p) * 86);
+  padding: 0 calc(var(--p) * 39);
+  font-weight: 600;
+  font-style: italic;
+  color: #fff2fc;
+  text-shadow: 0 0 8px #fd97ef, 0 1px 3px #311731;
+}
+html[data-skin="meinv"] .home-menu .home-item--gameplay button::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: linear-gradient(120deg, #d548ba, #ffe0f8 32%, #9b4594 71%, #efd3ff);
+  clip-path: polygon(8% 0, 91% 0, 100% 28%, 100% 70%, 92% 100%, 8% 100%, 0 71%, 0 27%);
+  z-index: -2;
+}
+html[data-skin="meinv"] .home-menu .home-item--gameplay button::after {
+  inset: 1px;
+  background: radial-gradient(ellipse at 65% 85%, #a44587a6, transparent 72%), linear-gradient(135deg, #401533, #1b1133 65%, #7f326e);
+  opacity: 1;
+  filter: none;
+  transform: none;
+  clip-path: polygon(8% 0, 91% 0, 100% 28%, 100% 70%, 92% 100%, 8% 100%, 0 71%, 0 27%);
+}
+html[data-skin="meinv"] .home-menu .home-item--gameplay .home-menu-label::after { content: " ›"; color: #ffd0f2; }
+html[data-skin="meinv"] .home-menu .home-item--gameplay[data-start-state="start"] button::after {
+  inset: calc(var(--p) * -12);
+  background: url("start-cta.webp") center / contain no-repeat;
+  clip-path: none;
+}
+html[data-skin="meinv"] .home-menu .home-item--gameplay[data-start-state="start"] button::before { opacity: 0; }
+html[data-skin="meinv"] .home-menu .home-item--gameplay[data-start-state="start"] .home-menu-label { opacity: 0; }
+html[data-skin="meinv"] .home-menu .home-item:not(.home-item--gameplay) button::after {
+  inset: 0 calc(var(--p) * -13);
+  background: url("menu-hover-border.webp") center / 100% 100% no-repeat, linear-gradient(90deg, #8c4e943f, #5a428753);
+}
+
+/* A horizontal scroll track follows the alternating heights of the card path. */
+html[data-skin="meinv"] .game-frame[data-page="chapters"] {
+  --chapter-rise: calc(var(--p) * 184);
+  --chapter-width: calc(var(--p) * 336);
+  --chapter-height: calc(var(--p) * 239);
+  --chapter-gap: calc(var(--p) * 175);
+}
+html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene-shade {
+  background: linear-gradient(0deg, #171431b9, #21193223), url("chapter-haze.webp") center / cover no-repeat,
+    url("city-haze.webp") center / cover no-repeat;
+  mask-image: none;
+  opacity: 1;
+}
+html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene { visibility: hidden; }
+html[data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser {
+  flex-direction: column-reverse;
+  gap: calc(var(--p) * 68);
+  bottom: calc(var(--p) * 99);
+}
+html[data-skin="meinv"] .chapter-browser .chapter-summary { align-items: end; }
+html[data-skin="meinv"] .chapter-browser .chapter-info h2 {
+  font-size: max(14px, calc(var(--p) * 29));
+  margin-block: 0 calc(var(--p) * 10);
+}
+html[data-skin="meinv"] .chapter-rail .chapter-strip {
+  align-items: flex-start;
+  gap: var(--chapter-gap);
+  padding-block: calc(var(--p) * 125) calc(var(--p) * 28);
+  mask-image: var(--chapter-edge-mask);
+}
+html[data-skin="meinv"] .chapter-rail .chapter-cell { flex-basis: var(--chapter-width); width: var(--chapter-width); }
+html[data-skin="meinv"] .chapter-cell:nth-child(odd) { margin-top: var(--chapter-rise); }
+html[data-skin="meinv"] .chapter-cell:not(:last-child)::before,
+html[data-skin="meinv"] .chapter-cell:not(:last-child)::after {
+  --path-run: calc(var(--chapter-gap) + var(--chapter-width) * .22);
+  content: "";
+  position: absolute;
+  top: 49%;
+  left: 89%;
+  width: var(--path-run);
+  width: hypot(var(--path-run), var(--chapter-rise));
+  height: calc(var(--p) * 72);
+  transform-origin: left center;
+  rotate: var(--path-angle, -38deg);
+  rotate: atan2(calc(var(--chapter-rise) * var(--path-direction, -1)), var(--path-run));
+  z-index: -1;
+  background: url("chapter-platform.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html[data-skin="meinv"] .chapter-cell:not(:last-child)::after {
+  height: calc(var(--p) * 61);
+  background: url("chapter-pave.webp") left center / 33.33% auto repeat-x;
+}
+html[data-skin="meinv"] .chapter-cell:nth-child(even) {
+  --path-direction: 1;
+  --path-angle: 38deg;
+}
+html[data-skin="meinv"] .chapter-rail .chapter-card {
+  width: var(--chapter-width);
+  height: var(--chapter-height);
+  overflow: visible;
+  border: 0;
+}
+html[data-skin="meinv"] .chapter-card.is-selected { box-shadow: none; }
+html[data-skin="meinv"] .chapter-card.is-selected::before { inset: -5% -2%; pointer-events: none; }
+html[data-skin="meinv"] .chapter-rail .chapter-card img { mask-size: 95% 100%; }
+html[data-skin="meinv"] .chapter-card .card-label { display: none; }
+html[data-skin="meinv"] .chapter-index-title {
+  left: 4%;
+  bottom: calc(100% + var(--p) * 10);
+  width: max-content;
+  max-width: 115%;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 6px #1b122d;
+}
+html[data-skin="meinv"] .chapter-index-title::before {
+  content: "";
+  position: absolute;
+  bottom: 95%;
+  left: 0;
+  width: calc(var(--p) * 124);
+  height: calc(var(--p) * 33);
+  background: url("chapter-script.webp") left center / contain no-repeat;
+  opacity: .75;
+}
+html[data-skin="meinv"] .chapter-index-title::after {
+  content: "";
+  align-self: flex-start;
+  width: calc(var(--p) * 26);
+  aspect-ratio: 1;
+  background: url("chapter-star.webp") center / contain no-repeat;
+  opacity: .58;
+  translate: 0 calc(var(--p) * -12);
+}
+html[data-skin="meinv"] .chapter-rail-arrow { background: #25203ce0; border-color: #d39ad954; }
+
+/* Compact labels above nodes, colored paths and a working current-location control. */
+html[data-skin="meinv"] .tree-node { overflow: visible; }
+html[data-skin="meinv"] .tree-node img { border-radius: inherit; }
+html[data-skin="meinv"] .tree-node .node-info {
+  inset: auto 0 calc(100% + var(--p) * 8);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 0;
+  gap: calc(var(--p) * 8);
+}
+html[data-skin="meinv"] .tree-node .node-number {
+  min-width: calc(var(--p) * 48);
+  padding: calc(var(--p) * 3) calc(var(--p) * 9);
+  background: url("tree-tab.webp") center / 100% 100% no-repeat;
+  color: #efe2ff;
+  text-align: center;
+}
+html[data-skin="meinv"] .tree-node .node-info strong { flex: 1; min-width: 0; }
+html[data-skin="meinv"] .tree-node .node-progress { width: auto; flex: 0 0 calc(var(--p) * 39); }
+html[data-skin="meinv"] .tree-node .node-progress-fill { background: #ec96d8; }
+html[data-skin="meinv"] .tree-link { stroke: #7b91d293; }
+html[data-skin="meinv"] .tree-route { stroke: #72c3fc; filter: drop-shadow(0 0 3px #58aeebaa); }
+html[data-skin="meinv"] .tree-tools {
+  position: absolute;
+  inset: auto var(--safe) calc(var(--p) * 46);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+html[data-skin="meinv"] .tree-tools button { pointer-events: auto; }
+html[data-skin="meinv"] .tree-exploration {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: .3em .7em;
+  font-size: max(11px, calc(var(--p) * 17));
+  color: #dfc8ea;
+}
+html[data-skin="meinv"] .tree-exploration strong { color: #fff1fc; font-variant-numeric: tabular-nums; }
+html[data-skin="meinv"] .tree-exploration .small-progress { grid-column: 1 / -1; margin: 0; }
+html[data-skin="meinv"] [data-page="tree"] .page-footer { display: none; }
+
+html[data-skin="meinv"] .game-frame[data-page="choice"] .choice-panel { width: min(85%, calc(var(--p) * 1120)); bottom: 10%; }
+html[data-skin="meinv"] .choice-options { gap: calc(var(--p) * 40); }
+html[data-skin="meinv"] .game-frame[data-page="qte"] .qte-widget { left: 50%; top: 49%; }
+html[data-skin="meinv"] .suite-frame[data-mode="sceneclickvideo"] .suite-play-heading {
+  inset: calc(var(--p) * 103) auto auto 0;
+  width: min(40%, calc(var(--p) * 370));
+  padding: calc(var(--p) * 18) calc(var(--p) * 35);
+  text-align: left;
+  background: url("clue-panel.webp") center / 100% 100% no-repeat;
+}
+html[data-skin="meinv"] .suite-direction { background-image: url("point-label.webp"); }
+html[data-skin="meinv"] .suite-hotspot .hotspot-label {
+  top: auto;
+  bottom: 100%;
+  translate: -50% 0;
+  padding-inline: calc(var(--p) * 18);
+}
+html[data-skin="meinv"] .suite-frame[data-mode="videochoiceloop"] .suite-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-skin="meinv"] .suite-frame[data-mode="videochoiceloop"] .suite-choice { background-image: url("loop-button.webp"); }
+html[data-skin="meinv"] .suite-frame[data-mode="videochoiceloop"] .suite-choice:is(:hover, :focus-visible) { background-image: url("loop-focus.webp"); }
+
+/* Right-aligned text and a single pin of light replace the shared center ornament. */
+html[data-skin="meinv"] :is(.result-layout, .gameover-layout) {
+  inset: 23% var(--safe) 13% auto;
+  width: min(33%, calc(var(--p) * 570));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  text-align: left;
+}
+html[data-skin="meinv"] :is(.result-layout h1, .gameover-heading h1) {
+  color: #f6eef8;
+  font: 450 max(16px, calc(var(--p) * 46)) / 1.25 system-ui, sans-serif;
+  letter-spacing: .09em;
+  text-indent: 0;
+  text-shadow: none;
+}
+html[data-skin="meinv"] .game-frame[data-page="result"] .scene > img { content: url("letter.webp"); }
+html[data-skin="meinv"] :is(.result-divider, .failure-divider)::before,
+html[data-skin="meinv"] :is(.result-divider, .failure-divider)::after { content: none; }
+html[data-skin="meinv"] .failure-divider { background: url("result-rule.png") left center / 100% 100% no-repeat; }
+html[data-skin="meinv"] [data-page="failure"] .scene-shade,
+html[data-skin="meinv"] [data-page="gameover"] .scene-shade {
+  background: linear-gradient(90deg, #15152c0d 20%, #19142cb0 55%, #12121af7 77%),
+    url("city-haze.webp") center / cover no-repeat;
+}
+html[data-skin="meinv"] :is(.result-title-ray, .failure-title-glow, .gameover-title-light, .gameover-mark, .gameover-halo) {
+  visibility: hidden;
+}
+html[data-skin="meinv"] .gameover-heading {
+  position: relative;
+  inset: auto;
+  translate: none;
+  justify-content: flex-start;
+  padding-bottom: calc(var(--p) * 32);
+  background: url("result-rule.png") left bottom / 100% calc(var(--p) * 10) no-repeat;
+}
+html[data-skin="meinv"] .gameover-line { display: none; }
+html[data-skin="meinv"] :is(.result-actions, .gameover-actions) { align-items: end; }
+html[data-skin="meinv"] .gameover-actions { position: relative; inset: auto; translate: none; }
+html[data-skin="meinv"] .result-atmosphere { opacity: .26; }
+html[data-skin="meinv"] .failure-atmosphere { opacity: .17; }
+
+html[data-skin="meinv"] .node-notice { background-image: url("node-global.webp"); }
+html[data-skin="meinv"] .node-notice i { background-image: url("star.png"); }
+html[data-skin="meinv"] .node-notice[data-notice-kind="character"] { background-image: url("node-heart.webp"); }
+html[data-skin="meinv"] .node-notice[data-notice-kind="character"] i { background-image: url("menu-characters.png"); }
+html[data-skin="meinv"] .node-notice[data-notice-kind="reward"] { background-image: url("node-reward.webp"); }
+html[data-skin="meinv"] .node-notice[data-notice-kind="reward"] i { background-image: url("menu-saves.png"); }
+html[data-skin="meinv"] .node-notice[data-notice-kind="character"] strong {
+  background: url("node-character.webp") center / 100% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="meinv"] .home-item--gameplay button { animation: meinv-prism-breathe 4.5s ease-in-out infinite; }
+  html[data-skin="meinv"] .chapter-card.is-selected::before { animation: meinv-prism-breathe 4.6s ease-in-out infinite; }
+  html[data-skin="meinv"] .tree-route.is-active { animation: meinv-prism-breathe 5.1s ease-in-out infinite; }
+}
+@keyframes meinv-prism-breathe {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 3px #ce80c765); }
+  50% { filter: brightness(1.15) drop-shadow(0 0 8px #e181ce8c); }
+}
+
+html.mobile-ui[data-ui-orientation][data-skin="meinv"] .game-frame .home-menu { inset: auto var(--mobile-right) calc(var(--mobile-bottom) + 18px) var(--mobile-left); }
+html.mobile-ui[data-ui-orientation][data-skin="meinv"] .home-menu .home-item--gameplay button {
+  width: max(130px, calc(var(--mobile-px) * 205));
+  height: max(44px, calc(var(--mobile-px) * 58));
+  padding: 0 14px;
+}
+html.mobile-ui[data-ui-orientation][data-skin="meinv"] .game-frame[data-page="chapters"] {
+  --chapter-rise: calc(var(--mobile-px) * 92);
+  --chapter-width: calc(var(--mobile-px) * 193);
+  --chapter-height: calc(var(--mobile-px) * 121);
+  --chapter-gap: calc(var(--mobile-px) * 52);
+}
+html.mobile-ui[data-ui-orientation][data-skin="meinv"] .chapter-rail .chapter-strip {
+  gap: var(--chapter-gap);
+  padding-block: calc(var(--mobile-px) * 57) 8px;
+}
+html.mobile-ui[data-ui-orientation][data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser {
+  gap: var(--mobile-space-3);
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .home-item--gameplay {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  order: 1;
+  align-self: center;
+  margin-top: 15px;
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser { bottom: calc(var(--mobile-bottom) + 47px); }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .game-frame[data-page="choice"] .choice-panel { width: 90%; }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] :is(.result-layout, .gameover-layout) {
+  inset: 32% var(--mobile-right) calc(var(--mobile-bottom) + 44px) var(--mobile-left);
+  width: auto;
+}

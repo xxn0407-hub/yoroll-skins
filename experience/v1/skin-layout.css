@@ -1,0 +1,171 @@
+/* Entries that share chapter and result state but occupy different places by skin. */
+.chapter-feature,
+.chapter-progress-value,
+.chapter-index-title,
+.tree-tools,
+.home-menu .home-item--settings,
+.gameover-copy,
+.modal-close,
+[data-title-skin] {
+  display: none;
+}
+
+[data-skin="nocturne"] [data-title-skin="nocturne"],
+[data-skin="minsu"] [data-title-skin="minsu"],
+[data-skin="meinv"] [data-title-skin="meinv"],
+[data-skin="zh"] [data-title-skin="zh"] { display: inline; }
+
+/* Both list-based chapter layouts use the same responsive scroll surface. */
+html:is([data-skin="minsu"], [data-skin="zh"]) .game-frame[data-page="chapters"] .chapter-browser {
+  inset: calc(var(--p) * 140) var(--safe) calc(var(--p) * 100);
+  display: grid;
+  grid-template-columns: minmax(0, var(--chapter-sidebar, 28%)) minmax(0, 1fr);
+  grid-template-areas: "rail summary";
+  gap: clamp(14px, 5vw, calc(var(--p) * 110));
+}
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-browser .chapter-summary {
+  grid-area: summary;
+  min-width: 0;
+  margin: 0;
+}
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail {
+  grid-area: rail;
+  min-height: 0;
+}
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-strip {
+  --chapter-axis: y;
+  --chapter-edge-mask: linear-gradient(0deg, transparent, black calc(var(--p) * 27), black calc(100% - var(--p) * 27), transparent);
+  height: 100%;
+  padding: calc(var(--p) * 24) 0 calc(var(--p) * 28) calc(var(--p) * 24);
+  flex-direction: column;
+  gap: max(4px, calc(var(--p) * 18));
+  overflow: hidden auto;
+  mask-image: var(--chapter-edge-mask);
+  scroll-snap-type: y proximity;
+  scroll-padding: calc(var(--p) * 24) 0;
+  touch-action: pan-y;
+}
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-cell {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-card {
+  width: 100%;
+  height: max(42px, calc(var(--p) * 83));
+  aspect-ratio: auto;
+}
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .card-label { display: none; }
+html:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .chapter-index-title {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--p) * 13);
+  color: var(--text);
+  font-size: max(11px, calc(var(--p) * 18));
+  line-height: 1.35;
+  letter-spacing: .045em;
+  pointer-events: none;
+}
+.chapter-index-title > span { font-variant-numeric: tabular-nums; color: var(--accent); }
+
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow {
+  left: 50%;
+  right: auto;
+  top: 0;
+  translate: -50% -50%;
+}
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow-right { top: 100%; }
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow-left svg { rotate: 90deg; }
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow-right svg { rotate: -90deg; }
+html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow:disabled { visibility: hidden; }
+
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .suite-direction {
+  border-color: transparent;
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  justify-content: center;
+  transition: filter .26s, opacity .26s;
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .suite-direction:is(:hover, :focus-visible) {
+  filter: brightness(1.22);
+}
+
+/* Node rewards occupy their own stack, so ordinary notifications can still open at the top center. */
+.node-notices {
+  position: absolute;
+  z-index: 24;
+  top: calc(var(--p) * 107);
+  right: var(--safe);
+  display: grid;
+  justify-items: end;
+  gap: max(4px, calc(var(--p) * 10));
+  max-width: min(78%, calc(var(--p) * 420));
+  pointer-events: none;
+}
+.node-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--p) * 12);
+  width: max(134px, calc(var(--p) * 294));
+  max-width: 100%;
+  min-height: max(29px, calc(var(--p) * 49));
+  padding: calc(var(--p) * 8) calc(var(--p) * 19);
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--notice-text, var(--text));
+  font-size: max(11px, calc(var(--p) * 16));
+}
+.node-notice span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.node-notice i {
+  height: max(11px, calc(var(--p) * 21));
+  aspect-ratio: 1;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.node-notice strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+html:is([data-skin="minsu"], [data-skin="meinv"]) .modal[data-dialog-kind="qte-exit"] .modal-close {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: var(--safe);
+  display: grid;
+  place-items: center;
+  min-width: max(40px, calc(var(--p) * 56));
+  min-height: max(36px, calc(var(--p) * 42));
+  font-size: max(18px, calc(var(--p) * 24));
+  color: var(--text);
+}
+.modal:not([data-dialog-kind="qte-exit"]) .modal-close { display: none; }
+
+html.mobile-ui:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .node-notices {
+  top: calc(var(--mobile-top) + 58px);
+  right: var(--mobile-right);
+  max-width: 74%;
+}
+
+html.mobile-ui[data-ui-orientation="portrait"]:is([data-skin="minsu"], [data-skin="zh"]) .game-frame[data-page="chapters"] .chapter-browser {
+  inset: calc(var(--mobile-top) + 58px) var(--mobile-right) calc(var(--mobile-bottom) + 46px) var(--mobile-left);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "rail" "summary";
+  gap: var(--mobile-space-3);
+}
+
+html.mobile-ui[data-ui-orientation="landscape"]:is([data-skin="minsu"], [data-skin="zh"]) .game-frame[data-page="chapters"] .chapter-browser {
+  inset: calc(var(--mobile-top) + 49px) var(--mobile-right) calc(var(--mobile-bottom) + 31px) var(--mobile-left);
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+}

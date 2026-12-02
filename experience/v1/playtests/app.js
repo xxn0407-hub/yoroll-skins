@@ -14,10 +14,29 @@
  function poster(node){if(node.playback_mode==='image_audio')return url(node.images[0].image_url,'image');if(node.qte?.type==='puzzle')return url(node.qte.jigsaw_puzzle_img_url,'image');const id=(node.video||'1.mp4').match(/([123])\.mp4$/)?.[1]||'1';return `assets/${{1:'0b430eb9de71df92',2:'ef83cca40bbe5cf5',3:'6dfb502d3018a6bf'}[id]}-poster.jpg`;}
  function allNodes(chapter){return [...chapter.nodes,...(chapter.side_nodes||[])];}
  function save(){if(!flow)return;if(current)state.location={chapter:category+1,nodeId:(stack[0]?.run||current).node.id};try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
- function effects(source,ledger){const changes=R.applyEffects(state,source,game,ledger);save();if(changes.length){const text=changes.map(c=>`${c.character?(game.characterConfigs.find(a=>a.characterId===c.character)?.displayName||'')+' ':''}${c.type==='item'?item(c.id).itemName:game.statConfigs.find(s=>s.id===c.id)?.displayName||c.id} ${c.delta>0?'+':''}${c.delta}`).join('　');F.toast(text);}}
+ function effects(source,ledger){
+  const changes=R.applyEffects(state,source,game,ledger);
+  save();
+  F.nodeNotices(changes.map(change=>{
+   const character=game.characterConfigs.find(person=>person.characterId===change.character)?.displayName;
+   const label=change.type==='item'?item(change.id).itemName:game.statConfigs.find(stat=>stat.id===change.id)?.displayName||change.id;
+   return {
+    kind:change.type==='item'?'reward':character?'character':'global',
+    label:[character,label].filter(Boolean).join(' · '),
+    value:change.type==='item'?`×${change.delta}`:`${change.delta>0?'+':''}${change.delta}`,
+   };
+  }));
+ }
  const item=id=>game.itemConfigs.find(v=>v.itemId===id)||{itemId:id,itemName:id};
  const itemIcon=id=>({herb:'leaf',rope:'rope',potion:'flask'})[id]||'bag';
- function motion(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;root.querySelectorAll('.suite-top,.suite-library-heading,.suite-category,.suite-card,.suite-play-heading,.suite-stage-controls,.suite-operation,.suite-native-stage,.suite-calendar,.suite-paper,.suite-choices').forEach((el,i)=>el.animate([{opacity:0,transform:`translate3d(0,${8+Math.min(i,6)}px,0)`},{opacity:1,transform:'none'}],{duration:640,delay:Math.min(i*32,220),easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));}
+ function motion(root){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const skinMotion=window.YorollSkinMotion;
+  root.querySelectorAll('.suite-top,.suite-library-heading,.suite-category,.suite-card,.suite-play-heading,.suite-stage-controls,.suite-operation,.suite-native-stage,.suite-calendar,.suite-paper,.suite-choices').forEach((el,i)=>{
+   const pose=skinMotion.entry('suite',0,{y:8+Math.min(i,6),delay:Math.min(i*32,220),duration:640});
+   el.animate(skinMotion.frames(pose,value=>value*window.YorollLayout.unit),{duration:pose.duration,delay:pose.delay,easing:pose.easing,fill:'backwards'});
+  });
+ }
  function top(title,back='hub'){return `<header class="suite-top"><div class="back-heading"><button class="back-btn" data-suite="${back}" aria-label="返回">${icon('back')}</button><h1>${esc(title)}</h1></div><div class="suite-top-actions"><button class="subtle-btn" data-suite="inventory" aria-label="随身道具">${icon('bag')}<span>道具</span></button><button class="subtle-btn" data-suite="stats" aria-label="角色状态">${icon('heart')}<span>角色</span></button><button class="icon-btn suite-sound" data-suite="sound" aria-label="${muted?'开启声音':'关闭声音'}" aria-pressed="${!muted}">${icon(muted?'mute':'volume')}</button></div></header>`;}
  function setBackground(node){$('#suite-background').innerHTML=`<img src="${esc(poster(node))}" alt="">`;}
  function stopRuntime(run,{keepResult=false}={}){if(!run)return;run.chrome?.dispose();A.clear({keepResult});if(run.engineSession){window.dispatchEvent(new CustomEvent('yoroll:gameplay-stop',{detail:{sessionId:run.engineSession.sessionId}}));try{adapter?.stop?.({sessionId:run.engineSession.sessionId});}catch{}}run.abort.abort();run.module?.dispose?.();run.media?.pause();run.module?.suspend?.();run.element?.querySelectorAll('video,audio').forEach(m=>m.pause());run.element?.querySelectorAll('iframe').forEach(m=>m.remove());run.element?.remove();}
@@ -115,7 +134,7 @@
  document.addEventListener('click',ev=>{const el=ev.target.closest('[data-suite]');if(!el)return;const action=el.dataset.suite,run=current;if(el.disabled)return;
   if(['home','hub','category','node','flow','resume-flow','previous-node','next','inventory','stats','note-close','item-read','side-return','speed','speed-option','review-close'].includes(action))sound.play('click',{level:.45});
   switch(action){case'home':location.href=window.YorollPreviewSkin.href('../index.html?page=home');break;case'hub':hub();break;case'category':review.hidden=true;hub(Number(el.dataset.index));break;case'node':review.hidden=true;playNode(chapters[category].nodes[Number(el.dataset.index)]);break;case'flow':dispose();beginFlow();break;case'resume-flow':{let saved;try{saved=JSON.parse(localStorage.getItem(key));}catch{}if(saved?.location){dispose();beginFlow(true);}else F.toast('还没有连续体验的记录');break;}case'previous-node':if(flow&&state.history.length>1){state.history.pop();const previous=state.history.pop();load(previous.nodeId);}break;case'start':start(run);break;
-   case'leave':if(stack.length){if(stack.at(-1).option.allowSkip!==false)closeSide({skipped:true});else F.toast('看完这段线索后即可返回');}else{pause('modal',true);F.openModal({title:'返回玩法目录？',message:flow?'当前进度已保存在本地。':'你可以随时重新体验这个玩法。',confirm:'返回目录',onConfirm:()=>hub()});}break;
+   case'leave':if(stack.length){if(stack.at(-1).option.allowSkip!==false)closeSide({skipped:true});else F.toast('看完这段线索后即可返回');}else{pause('modal',true);F.openModal({kind:'qte-exit',title:'返回玩法目录？',message:flow?'当前进度已保存在本地。':'你可以随时重新体验这个玩法。',confirm:'返回目录',onConfirm:()=>hub()});}break;
    case'pause':if(run){if(!run.started)start(run);else pause('manual',!run.clock.pauses.has('manual'));}break;
    case'replay':if(run){if(stack.length){load(run.node.id);}else playNode(run.node);}break;
    case'next':if(run?.pending?.next)load(run.pending.next);else if(run?.node.next)load(run.node.next);else hub();break;

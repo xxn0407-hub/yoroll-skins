@@ -571,7 +571,7 @@
   mask-position:center;
   -webkit-mask-repeat:no-repeat;
   mask-repeat:no-repeat;
-  animation:dialog-material-unfold 700ms cubic-bezier(.22,.61,.36,1) both;
+  animation:dialog-material-unfold var(--dialog-reveal-duration,700ms) var(--dialog-reveal-ease,cubic-bezier(.22,.61,.36,1)) both;
   pointer-events:none;
 }
 .modal::after{
@@ -583,7 +583,7 @@
   height:1px;
   background:var(--dialog-edge-light);
   transform-origin:50% 50%;
-  animation:dialog-line-unfold 700ms cubic-bezier(.22,.61,.36,1) both;
+  animation:dialog-line-unfold var(--dialog-reveal-duration,700ms) var(--dialog-reveal-ease,cubic-bezier(.22,.61,.36,1)) both;
   pointer-events:none;
 }
 .modal>.modal-caption{
@@ -613,7 +613,7 @@
              linear-gradient(90deg,transparent 6%,#dce8dd1a 32%,#edf2e533 50%,#dce8dd1a 68%,transparent 94%) left bottom / 100% 1px no-repeat,
              linear-gradient(90deg,transparent 6%,#bdd0c30d 28%,#d1e0d31f 50%,#bdd0c30d 72%,transparent 94%);
   transform-origin:50% 50%;
-  animation:dialog-line-unfold 700ms cubic-bezier(.22,.61,.36,1) both;
+  animation:dialog-line-unfold var(--dialog-reveal-duration,700ms) var(--dialog-reveal-ease,cubic-bezier(.22,.61,.36,1)) both;
   pointer-events:none;
 }
 .modal-caption::after{
@@ -653,7 +653,7 @@
 .modal-actions [data-action="modal-cancel"]{background:transparent;border-color:#d4ded573;color:#e7ebe3;}
 .modal-actions [data-action="modal-cancel"]:hover{background:#e2e9df0d;border-color:#f1f2e9b3;}
 @keyframes dialog-material-unfold{
-  from{opacity:0;-webkit-mask-size:4% 100%,100% 100%;mask-size:4% 100%,100% 100%;}
+  from{opacity:0;-webkit-mask-size:var(--dialog-reveal-spread,4%) 100%,100% 100%;mask-size:var(--dialog-reveal-spread,4%) 100%,100% 100%;}
   to{opacity:1;-webkit-mask-size:100% 100%,100% 100%;mask-size:100% 100%,100% 100%;}
 }
 @keyframes dialog-line-unfold{

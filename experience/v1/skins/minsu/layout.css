@@ -1,0 +1,215 @@
+html[data-skin="minsu"] .game-frame:is([data-page="home"], [data-page="logout"], [data-page="exit"]) .scene-shade {
+  background: linear-gradient(90deg, #0b1814df, #0d171547 55%, #12221b20), url("paper.webp") center / cover no-repeat;
+}
+html[data-skin="minsu"] .game-frame:is([data-page="home"], [data-page="logout"], [data-page="exit"]) :is(.scene-wall, .left-blur) {
+  visibility: hidden;
+}
+
+html[data-skin="minsu"] .game-frame[data-page="chapters"] .scene-shade {
+  background: linear-gradient(90deg, #071410eb, #10201956 45%, #1017111f 65%),
+    linear-gradient(0deg, #091811ed, transparent 57%);
+}
+html[data-skin="minsu"] .chapter-rail .chapter-strip {
+  background: url("chapter-cord.webp") calc(var(--p) * 7) 0 / max(2px, calc(var(--p) * 8)) auto repeat-y;
+}
+html[data-skin="minsu"] .chapter-cell::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * -21);
+  translate: 0 -50%;
+  width: max(9px, calc(var(--p) * 19));
+  aspect-ratio: 1;
+  background: url("chapter-pin.png") center / contain no-repeat;
+  pointer-events: none;
+}
+html[data-skin="minsu"] .chapter-card {
+  --strip-material: url("chapter-open.webp");
+  border-radius: calc(var(--p) * 5);
+  border-color: #b6987069;
+  background: #101912;
+}
+html[data-skin="minsu"] .chapter-rail .chapter-card img {
+  position: absolute;
+  z-index: 1;
+  right: 5%;
+  width: 63%;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+html[data-skin="minsu"] .chapter-rail .chapter-card::after {
+  inset: 0;
+  height: auto;
+  background: var(--strip-material) center / 100% 100% no-repeat, linear-gradient(90deg, #111d14c7, transparent 80%);
+  opacity: .68;
+}
+html[data-skin="minsu"] .chapter-rail .chapter-card.is-selected {
+  --strip-material: url("chapter-selected.webp");
+  border-color: #d78d5880;
+  box-shadow: 0 0 calc(var(--p) * 17) #a3432450;
+}
+html[data-skin="minsu"] .chapter-rail .chapter-card.is-selected::after { opacity: .87; }
+html[data-skin="minsu"] .chapter-index-title {
+  inset: 0 calc(var(--p) * 23);
+  color: #efe1c6;
+  text-shadow: 0 2px 4px #130e0b;
+}
+html[data-skin="minsu"] .chapter-browser .chapter-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: calc(var(--p) * 28);
+  padding-block-end: calc(var(--p) * 28);
+}
+html[data-skin="minsu"] .chapter-browser .chapter-info { text-align: right; width: min(100%, calc(var(--p) * 590)); }
+html[data-skin="minsu"] .chapter-browser .small-progress { margin-inline-start: auto; }
+html[data-skin="minsu"] .chapter-actions [data-route="tree"] {
+  background-image: url("confirm-brush.webp");
+  color: #f4e0be;
+}
+html[data-skin="minsu"] [data-page="chapters"] .back-button svg {
+  background-image: url("back-brush.webp");
+}
+
+html[data-skin="minsu"] .tree-node { overflow: visible; border-radius: 0; }
+html[data-skin="minsu"] .tree-node .node-info {
+  inset: calc(100% - var(--p) * 9) 6% auto;
+  padding: calc(var(--p) * 4) 5% 0;
+  row-gap: calc(var(--p) * 3);
+  align-items: center;
+  color: #3d2d1c;
+}
+html[data-skin="minsu"] .tree-node .node-info strong {
+  z-index: 1;
+  margin: 0;
+  padding: 0 calc(var(--p) * 8);
+  color: #352719;
+  text-shadow: none;
+}
+html[data-skin="minsu"] .tree-node.is-selected .node-info strong { color: #fff0cc; }
+html[data-skin="minsu"] .tree-node .node-number,
+html[data-skin="minsu"] .tree-node .node-progress { color: #3e2e20; }
+html[data-skin="minsu"] .tree-node .node-progress-track { background-color: #49332133; }
+html[data-skin="minsu"] .tree-node.is-selected .node-progress-fill { background: #913f2e; }
+html[data-skin="minsu"] .tree-node.is-selected::after {
+  content: "当前";
+  inset: calc(var(--p) * 9) calc(var(--p) * 9) auto auto;
+  width: calc(var(--p) * 60);
+  height: calc(var(--p) * 23);
+  background: url("current-tag.webp") center / contain no-repeat;
+  color: #673e2c;
+  font: 500 max(9px, calc(var(--p) * 13)) / calc(var(--p) * 23) var(--minsu-serif);
+  text-align: center;
+  opacity: .9;
+}
+
+html[data-skin="minsu"] .game-frame[data-page="choice"] .choice-panel {
+  bottom: 13%;
+  width: min(72%, calc(var(--p) * 1220));
+}
+html[data-skin="minsu"] .choice-options { gap: calc(var(--p) * 90); }
+html[data-skin="minsu"] .game-frame[data-page="qte"] .qte-widget { left: 50%; top: 47%; }
+html[data-skin="minsu"] .qte-ring {
+  background: url("timing-ring.png") center / contain no-repeat;
+}
+html[data-skin="minsu"] .qte-ring::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 1px solid #ed9a6e8a;
+  opacity: .13;
+  pointer-events: none;
+}
+html[data-skin="minsu"] .suite-frame:is([data-mode="scene_choice"], [data-mode="sceneclickvideo"], [data-mode="scene_search"]) .suite-play-heading {
+  inset: calc(var(--p) * 104) auto auto var(--safe);
+  width: min(42%, calc(var(--p) * 410));
+  padding: calc(var(--p) * 21) calc(var(--p) * 26);
+  background: url("task-paper.webp") center / 100% 100% no-repeat;
+  text-align: left;
+}
+html[data-skin="minsu"] .suite-frame[data-mode="videochoiceloop"] .suite-choices { bottom: 15%; }
+html[data-skin="minsu"] .suite-frame[data-mode="videochoiceloop"] .suite-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-skin="minsu"] .suite-direction { background-image: url("choice-ink.webp"); }
+html[data-skin="minsu"] .suite-hotspot .hotspot-label {
+  top: auto;
+  bottom: 100%;
+  translate: -50% 0;
+}
+
+html[data-skin="minsu"] :is(.result-layout, .gameover-layout) {
+  inset: 22% var(--safe) 16% auto;
+  width: min(37%, calc(var(--p) * 620));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+html[data-skin="minsu"] .gameover-heading {
+  position: relative;
+  inset: auto;
+  translate: none;
+  width: 100%;
+}
+html[data-skin="minsu"] .gameover-heading .gameover-line { display: none; }
+html[data-skin="minsu"] .gameover-copy {
+  display: block;
+  color: #c8b49a;
+  font-size: max(11px, calc(var(--p) * 17));
+  margin: calc(var(--p) * 20) 0 0;
+}
+html[data-skin="minsu"] .game-frame[data-page="gameover"] .scene { filter: brightness(.8); }
+html[data-skin="minsu"] .gameover-layout { justify-content: flex-start; }
+html[data-skin="minsu"] .gameover-actions { position: relative; inset: auto; translate: none; margin-top: auto; }
+html[data-skin="minsu"] :is(.result-layout h1, .gameover-heading h1) [data-title-skin="minsu"]::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: calc(var(--p) * 22);
+  height: calc(var(--p) * 36);
+  background: url("end-seal.webp") center / contain no-repeat;
+  margin-inline-start: calc(var(--p) * 12);
+}
+html[data-skin="minsu"] .gameover-layout :is(.gameover-mark, .gameover-particle-field) { display: none; }
+html[data-skin="minsu"] .result-atmosphere { opacity: .18; }
+html[data-skin="minsu"] .failure-atmosphere .failure-ember { opacity: .18; }
+
+html[data-skin="minsu"] .node-notice { background-image: url("notice-brush.webp"); }
+html[data-skin="minsu"] .node-notice i { background-image: url("notice-moon.png"); }
+html[data-skin="minsu"] .node-notice[data-notice-kind="character"] { background-image: url("node-character.webp"); }
+html[data-skin="minsu"] .node-notice[data-notice-kind="character"] i { background-image: url("node-seal.webp"); }
+html[data-skin="minsu"] .node-notice[data-notice-kind="reward"] { background-image: url("task-paper.webp"); }
+html[data-skin="minsu"] .node-notice[data-notice-kind="reward"] i { background-image: url("node-reward.webp"); }
+html[data-skin="minsu"] .modal .modal-actions [data-action="modal-cancel"] {
+  background: url("confirm-brush.webp") center / 100% 100% no-repeat;
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="minsu"] .qte-ring::after { animation: minsu-ink-pulse 2.4s ease-out infinite; }
+  html[data-skin="minsu"] .chapter-card.is-selected::after { animation: minsu-ink-depth 4.4s ease-in-out infinite; }
+}
+@keyframes minsu-ink-pulse {
+  from { scale: .8; opacity: .45; }
+  to { scale: 1.15; opacity: 0; }
+}
+@keyframes minsu-ink-depth {
+  0%, 100% { filter: brightness(.86); }
+  50% { filter: brightness(1.12); }
+}
+
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .chapter-browser .chapter-summary {
+  align-items: flex-start;
+  gap: var(--mobile-space-3);
+  padding-bottom: 0;
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .chapter-browser .chapter-info { text-align: left; }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .chapter-browser .small-progress { margin-inline-start: 0; }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] :is(.result-layout, .gameover-layout) {
+  inset: 30% var(--mobile-right) calc(var(--mobile-bottom) + 42px) var(--mobile-left);
+  width: auto;
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .game-frame[data-page="choice"] .choice-panel { width: 90%; }

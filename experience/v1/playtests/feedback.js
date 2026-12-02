@@ -1,11 +1,11 @@
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
-const screen=$('#screen'),modalRoot=$('#modal-root'),uiSound=window.YorollSound;
+const screen=$('#screen'),modalRoot=$('#modal-root'),uiSound=window.YorollSound,skinMotion=window.YorollSkinMotion;
 const unit=n=>n*(window.YorollLayout?.isMobile?window.YorollLayout.unit:Math.min(innerWidth/1920,innerHeight/1080));
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)'),enterAnimations=new Set();
 const TOAST_MOTION={duration:2600,surfaceEnter:440,contentDelay:140,contentEnter:280,contentExitStart:2050,contentExit:170,surfaceExitStart:2140};
-const MODAL_CLOSE_TIMING={content:110,lead:80,surface:280,veil:200};
+const MODAL_CLOSE_TIMING={content:110,lead:80,veil:200};
 let toastMotion=null,modalPreviousFocus=null,modalCloseMotion=null,confirmAction=null;
 const button=(label,action,kind='')=>`<button class="btn ${kind} ${kind.includes('btn-primary')?'btn-glass':''}" data-action="${action}">${label}</button>`;
 function enter(el,{y=18,delay=0,duration=620}={}){if(!el||motionPreference.matches)return;const a=el.animate([{opacity:0,transform:`translate3d(0,${y}px,0)`},{opacity:1,transform:'none'}],{duration,delay,fill:'both',easing:'cubic-bezier(.16,1,.3,1)'});enterAnimations.add(a);a.finished.then(()=>{enterAnimations.delete(a);a.cancel();}).catch(()=>{});}
@@ -65,18 +65,52 @@ function toast(message){
   motion.cancel();toastMotion=null;
  }).catch(()=>{});
 }
+function nodeNotices(changes){
+ if(!changes.length)return;
+ if(document.documentElement.dataset.skin==='nocturne'){
+  toast(changes.map(({label,value})=>label+' '+value).join('　'));
+  return;
+ }
+ let list=$('.node-notices');
+ if(!list){
+  list=document.createElement('div');
+  list.className='node-notices';
+  list.setAttribute('aria-live','polite');
+  $('#game-frame').append(list);
+ }
+ changes.forEach(({kind,label,value},index)=>{
+  const card=document.createElement('div');
+  const mark=document.createElement('i'),name=document.createElement('span'),amount=document.createElement('strong');
+  card.className='node-notice';
+  card.dataset.noticeKind=kind;
+  mark.setAttribute('aria-hidden','true');
+  name.textContent=label;
+  amount.textContent=value;
+  card.append(mark,name,amount);
+  list.append(card);
+  if(!motionPreference.matches){
+   const pose=skinMotion.notice();
+   const entry=skinMotion.frames(pose,unit);
+   const exit={...entry[1],opacity:0,transform:`translate3d(${unit(7)}px,0,0)`};
+   card.animate([{...entry[0],offset:0,easing:pose.easing},{...entry[1],offset:pose.duration/2900},{...entry[1],offset:.88},exit],{duration:2900,delay:index*85,fill:'both'});
+  }
+  setTimeout(()=>card.remove(),index*85+2900);
+ });
+ while(list.children.length>5)list.firstElementChild.remove();
+}
 function openModal({title,message,confirm='确认',onConfirm,eyebrow='CONFIRM',danger=false,kind='confirm'}){
  closeModal(true);
  uiSound.play('open',{level:.8});
  modalPreviousFocus=document.activeElement;
  confirmAction=onConfirm;
- modalRoot.innerHTML=`<div class="modal-scrim"><section class="modal" data-context="${eyebrow}" data-dialog-kind="${kind}" data-destructive="${danger}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message"><h2 class="modal-caption" id="modal-title"><span class="modal-caption-label">提示</span></h2><p id="modal-message"><span>${title}</span><span>${message}</span></p><div class="modal-actions">${button('取消','modal-cancel','btn-small')}${button(confirm,'modal-confirm','btn-small btn-primary')}</div></section></div>`;
+ modalRoot.innerHTML=`<div class="modal-scrim"><section class="modal" data-context="${eyebrow}" data-dialog-kind="${kind}" data-destructive="${danger}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message"><h2 class="modal-caption" id="modal-title"><span class="modal-caption-label">提示</span></h2>${kind==='qte-exit'?'<button class="modal-close" type="button" data-action="modal-cancel" aria-label="关闭提示">×</button>':''}<p id="modal-message"><span>${title}</span><span>${message}</span></p><div class="modal-actions">${button('取消','modal-cancel','btn-small')}${button(confirm,'modal-confirm','btn-small btn-primary')}</div></section></div>`;
+ skinMotion.applyDialog($('.modal'));
  screen.inert=true;
  enter($('.modal-scrim'),{y:0,duration:220});
  enter($('.modal-caption-label'),{y:unit(4),delay:180,duration:380});
  $$('#modal-message>span').forEach((el,index)=>enter(el,{y:unit(6),delay:230+index*45,duration:440}));
- $$('.modal-actions>button').forEach((el,index)=>enter(el,{y:unit(6),delay:310+index*45,duration:420}));
- $('.modal [data-action="modal-cancel"]').focus({preventScroll:true});
+ $$('.modal-close,.modal-actions>button').forEach((el,index)=>enter(el,{y:unit(6),delay:310+index*45,duration:420}));
+ $('.modal-actions [data-action="modal-cancel"]').focus({preventScroll:true});
 }
 function clearModalEntryMotion(node){
  for(const animation of enterAnimations){
@@ -112,10 +146,11 @@ async function closeModal(immediate=false,{silent=false,restoreFocus=true}={}){
  const edge=getComputedStyle(panel,'::after');
  const header=getComputedStyle(caption,'::before');
  const dots=getComputedStyle(caption,'::after');
- const content=Array.from(panel.querySelectorAll('.modal-caption-label,#modal-message>span,.modal-actions>button')).map(element=>{
+ const content=Array.from(panel.querySelectorAll('.modal-caption-label,.modal-close,#modal-message>span,.modal-actions>button')).map(element=>{
   const style=getComputedStyle(element);
   return {element,opacity:style.opacity,transform:style.transform,filter:style.filter};
  });
+ const dialogMotion=skinMotion.dialog();
  const foldDelay=content.some(item=>Number(item.opacity)>.01)?MODAL_CLOSE_TIMING.lead:0;
  const variables={
   '--dialog-fold-mask':surface.maskSize,
@@ -126,7 +161,7 @@ async function closeModal(immediate=false,{silent=false,restoreFocus=true}={}){
   '--dialog-fold-header-opacity':header.opacity,
   '--dialog-fold-dots-opacity':dots.opacity,
   '--dialog-fold-delay':`${foldDelay}ms`,
-  '--dialog-fold-duration':`${MODAL_CLOSE_TIMING.surface}ms`,
+  '--dialog-fold-duration':`${dialogMotion.surface}ms`,
   '--dialog-content-exit-duration':`${MODAL_CLOSE_TIMING.content}ms`
  };
  for(const [name,value] of Object.entries(variables))panel.style.setProperty(name,value);
@@ -139,7 +174,7 @@ async function closeModal(immediate=false,{silent=false,restoreFocus=true}={}){
   animation.finished.catch(()=>{});
   record.animations.push(animation);
  }
- const veil=node.animate([{opacity:veilOpacity},{opacity:0}],{duration:MODAL_CLOSE_TIMING.veil,delay:foldDelay+MODAL_CLOSE_TIMING.surface-MODAL_CLOSE_TIMING.veil,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+ const veil=node.animate([{opacity:veilOpacity},{opacity:0}],{duration:MODAL_CLOSE_TIMING.veil,delay:foldDelay+dialogMotion.surface-MODAL_CLOSE_TIMING.veil,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
  record.animations.push(veil);
  record.promise=(async()=>{
   await veil.finished.catch(()=>{});
@@ -162,6 +197,6 @@ async function confirmModal(){
 }
 
 document.addEventListener('click',e=>{const action=e.target.closest('[data-action]')?.dataset.action;if(action==='modal-cancel'){closeModal().then(()=>window.dispatchEvent(new Event('suite:modal-closed')));}if(action==='modal-confirm')confirmModal();});
-document.addEventListener('keydown',e=>{if(!modalRoot.firstElementChild)return;if(e.key==='Escape'){e.preventDefault();closeModal().then(()=>window.dispatchEvent(new Event('suite:modal-closed')));}if(e.key==='Tab'){const all=Array.from(modalRoot.querySelectorAll('button:not(:disabled)')),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
-window.YorollPlayFeedback={toast,openModal,closeModal};
+document.addEventListener('keydown',e=>{if(!modalRoot.firstElementChild)return;if(e.key==='Escape'){e.preventDefault();closeModal().then(()=>window.dispatchEvent(new Event('suite:modal-closed')));}if(e.key==='Tab'){const all=Array.from(modalRoot.querySelectorAll('button:not(:disabled)')).filter(button=>button.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+window.YorollPlayFeedback={toast,nodeNotices,openModal,closeModal};
 })();

@@ -9,6 +9,7 @@ const modalRoot = $('#modal-root');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
 const uiSound = window.YorollSound;
+const skinMotion = window.YorollSkinMotion;
 const embeddedInSkins=window.parent!==window&&params.get('host')==='skins';
 const galleryPreview=window.parent!==window&&params.get('host')==='gallery';
 if(params.has('capture')||embeddedInSkins||galleryPreview)document.body.classList.add('capture');
@@ -48,7 +49,7 @@ let failureSoundRequest = null;
 let gameoverSoundRequest = null;
 let modalPreviousFocus = null;
 let modalCloseMotion = null;
-const MODAL_CLOSE_TIMING = Object.freeze({content:110,lead:80,surface:280,veil:200});
+const MODAL_CLOSE_TIMING = Object.freeze({content:110,lead:80,veil:200});
 let confirmAction = null;
 let choicePaused = false;
 let playbackPaused = false;
@@ -117,11 +118,17 @@ let chapterSwitchId = 0;
 let chapterInfoMotion = null;
 let chapterControlsCleanup = null;
 let chapterRailMove = null;
-let chapterRailLeft = 0;
+const chapterRailPosition = { x: 0, y: 0 };
+const resetChapterRail = () => { chapterRailPosition.x = chapterRailPosition.y = 0; };
 let ignoreChapterClickUntil = 0;
 const activeChapter = () => ({...CHAPTER_PREVIEWS[selectedChapter],number:selectedChapter+1});
 const chapterProgress = () => selectedChapter===0?saveProgress():activeChapter().progress;
-function chapterInfoMarkup(){const chapter=activeChapter();return `<h2 data-enter="chapter-copy">第 ${chapter.number} 章</h2><p class="chapter-desc" data-enter="chapter-copy">${chapter.name}</p><div class="small-progress" data-enter="chapter-copy" role="progressbar" aria-label="章节进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${chapterProgress()}"><span style="width:${chapterProgress()}%"></span></div>`;}
+function chapterInfoMarkup(){
+ const chapter=activeChapter(),progress=chapterProgress();
+ return `<div class="chapter-feature" data-enter="chapter-copy"><img src="${chapter.cover}" loading="lazy" alt="" data-chapter-index="${selectedChapter}" style="object-position:${chapter.position}"></div>
+ <h2 data-enter="chapter-copy">第 ${chapter.number} 章</h2><p class="chapter-desc" data-enter="chapter-copy">${chapter.name}</p>
+ <div class="chapter-progress" data-enter="chapter-copy"><div class="small-progress" role="progressbar" aria-label="章节进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div><span class="chapter-progress-value" aria-hidden="true">${progress}%</span></div>`;
+}
 function timeout(fn,ms){const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;}
 function track(animation,release=true){
  enterAnimations.add(animation);
@@ -135,6 +142,10 @@ function animate(element,keyframes,timing,release=true){
 }
 function enter(element,{x=0,y=18,scale=1,delay=0,duration=620,blur=0}={}){
  return animate(element,[{opacity:0,transform:`translate3d(${x}px,${y}px,0) scale(${scale})`,filter:`blur(${blur}px)`},{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0px)'}],{duration,delay,easing:'cubic-bezier(.16,1,.3,1)'});
+}
+function enterThemed(element,group,index,defaults){
+ const pose=skinMotion.entry(group,index,defaults);
+ return animate(element,skinMotion.frames(pose,unit),{duration:pose.duration,delay:pose.delay,easing:pose.easing});
 }
 function cancelPageMotion(){
  playbackChrome?.dispose();playbackChrome=null;
@@ -165,14 +176,14 @@ function header(){
  return `<header class="topbar"><button class="brand" data-route="home" aria-label="Yoroll 首页" data-enter="brand"><img src="assets/yoroll-logo.png" alt="yoroll"></button><div class="header-actions"><div data-enter="header">${soundButton()}</div><div data-enter="header"><button class="icon-button" data-route="settings" aria-label="设置">${icon('settings')}</button></div><div data-enter="header"><button class="account" data-action="logout" aria-label="账号"><span class="avatar">${icon('user')}</span><span>${signedIn?'演示玩家':'未登录'}</span></button></div></div></header>`;
 }
 function homeView(cover=false){
- return `${header()}<nav class="home-menu" aria-label="游戏菜单">${[[saveProgress()>0?'继续游戏':'开始游戏','gameplay'],['章节选择','chapters'],['好感度','affinity'],['切换存档','saves'],['退出','exit']].map(([label,route])=>`<div data-enter="menu"><button data-route="${route}"><span class="home-menu-label">${label}</span></button></div>`).join('')}</nav>${cover?'<div class="cover-wordmark" data-enter="wordmark"><img src="wall/assets/nocturne-logo.webp" alt="Nocturne"></div>':''}`;
+ return `${header()}<nav class="home-menu" aria-label="游戏菜单">${[[saveProgress()>0?'继续游戏':'开始游戏','gameplay'],['章节选择','chapters'],['好感度','affinity'],['切换存档','saves'],['设置','settings'],['退出','exit']].map(([label,route])=>`<div data-enter="menu" class="home-item home-item--${route}" data-start-state="${route==='gameplay'?(saveProgress()>0?'continue':'start'):''}"><button data-route="${route}"><span class="home-menu-label">${label}</span></button></div>`).join('')}</nav>${cover?'<div class="cover-wordmark" data-enter="wordmark"><img src="wall/assets/nocturne-logo.webp" alt="Nocturne"></div>':''}`;
 }
 function splashView(){return `<div class="splash-logo" data-enter="splash-logo"><img src="assets/yoroll-logo.png" alt="yoroll"></div><button class="splash-start" data-route="home" data-enter="splash-start"><span>点击任意位置开始</span></button><div class="splash-copy" data-enter="footer">YOROLL · INTERACTIVE STORIES</div>`;}
 function chaptersView(){
  const chapterCards=CHAPTER_PREVIEWS.map((chapter,index)=>{
   const number=index+1;
   const selected=index===selectedChapter;
-  return `<div class="chapter-cell" data-enter="chapter-card"><button class="chapter-card ${selected?'is-selected':''}" data-chapter-index="${index}" aria-pressed="${selected}" tabindex="${selected?0:-1}" aria-label="第 ${number} 章，${chapter.name}"><img src="${chapter.cover}" alt="" draggable="false" style="object-position:${chapter.position}"><span class="card-label">第 ${number} 章</span></button>${storyDustMarkup('node-dust chapter-dust')}</div>`;
+  return `<div class="chapter-cell" data-enter="chapter-card"><button class="chapter-card ${selected?'is-selected':''}" data-chapter-index="${index}" aria-pressed="${selected}" tabindex="${selected?0:-1}" aria-label="第 ${number} 章，${chapter.name}"><img src="${chapter.cover}" alt="" draggable="false" style="object-position:${chapter.position}"><span class="card-label">第 ${number} 章</span><span class="chapter-index-title" aria-hidden="true"><span>${String(number).padStart(2,'0')}</span>${chapter.name}</span></button>${storyDustMarkup('node-dust chapter-dust')}</div>`;
  }).join('');
  return `${pageHeading('章节选择','home')}
  <div class="chapter-browser"><div class="chapter-summary"><section class="chapter-info">${chapterInfoMarkup()}</section><div class="chapter-actions"><div data-enter="action">${goButton('剧情树','tree','','tree')}</div><div data-enter="action">${goButton(chapterProgress()>0?'继续游戏':'开始游戏','gameplay','btn-primary','play-circle')}</div></div></div>
@@ -207,8 +218,9 @@ async function switchChapterBackdrop(chapter,direction,request){
  if(request!==chapterSwitchId||currentPage!=='chapters')return;
  scene.append(image);sceneKey=`chapter-${selectedChapter}`;
  if(motionPreference.matches){image.style.opacity='1';for(const old of Array.from(scene.querySelectorAll('img')))if(old!==image)dropChapterLayer(old);return;}
- const fade=animate(image,[{opacity:0},{opacity:1}],{duration:620,easing:'cubic-bezier(.22,.68,.25,1)'},false);
- animate(image,[{transform:`translate3d(${unit(direction*10)}px,0,0) scale(1.04)`},{transform:'translate3d(0,0,0) scale(1.025)'}],{duration:1400,easing:'cubic-bezier(.16,1,.3,1)'},false);
+ const pose=skinMotion.chapter();
+ const fade=animate(image,[{opacity:0},{opacity:1}],{duration:pose.duration,easing:pose.easing},false);
+ animate(image,[{transform:`translate3d(${unit(direction*pose.x)}px,${unit(direction*pose.y)}px,0) scale(1.04)`},{transform:'translate3d(0,0,0) scale(1.025)'}],{duration:Math.max(930,pose.duration*2.2),easing:pose.easing},false);
  try{await fade.finished;}catch{return;}
  image.style.opacity='1';enterAnimations.delete(fade);fade.cancel();
  if(request===chapterSwitchId&&currentPage==='chapters')for(const old of Array.from(scene.querySelectorAll('img')))if(old!==image)dropChapterLayer(old);
@@ -218,13 +230,15 @@ async function switchChapterInfo(direction,request){
  const style=getComputedStyle(info);const opening={opacity:style.opacity,transform:style.transform};
  if(chapterInfoMotion){enterAnimations.delete(chapterInfoMotion);chapterInfoMotion.cancel();}
  if(!motionPreference.matches){
-  chapterInfoMotion=animate(info,[opening,{opacity:0,transform:`translate3d(${unit(-direction*10)}px,0,0)`}],{duration:130,easing:'ease-out'},false);
+  const pose=skinMotion.chapter();
+  chapterInfoMotion=animate(info,[opening,{opacity:0,transform:`translate3d(${unit(-direction*pose.x*.7)}px,${unit(-direction*pose.y*.7)}px,0)`}],{duration:130,easing:'ease-out'},false);
   try{await chapterInfoMotion.finished;}catch{return;}
  }
  if(request!==chapterSwitchId||currentPage!=='chapters')return;
  info.innerHTML=chapterInfoMarkup();
  const outgoing=chapterInfoMotion;
- chapterInfoMotion=enter(info,{x:unit(direction*14),y:0,duration:460});
+ const pose=skinMotion.chapter();
+ chapterInfoMotion=animate(info,skinMotion.frames({x:direction*pose.x,y:direction*pose.y},unit),{duration:Math.min(530,pose.duration*.8),easing:pose.easing});
  if(outgoing){enterAnimations.delete(outgoing);outgoing.cancel();}
  if(chapterInfoMotion)try{await chapterInfoMotion.finished;}catch{}
 }
@@ -246,52 +260,110 @@ async function selectChapter(index,{focus=false}={}){
  if(request===chapterSwitchId&&currentPage==='chapters')frame.dataset.chapterTransition='ready';
 }
 function bindChapterRail(){
- const strip=$('.chapter-strip');if(!strip)return;
- const controller=new AbortController();const options={signal:controller.signal};
- let drag=null;let motionFrame=0;let wheelTarget=null;
- const maximum=()=>Math.max(0,strip.scrollWidth-strip.clientWidth);
+ const strip=$('.chapter-strip');
+ if(!strip)return;
+ const previous=$('.chapter-rail-arrow-left'),next=$('.chapter-rail-arrow-right');
+ const controller=new AbortController(),options={signal:controller.signal};
+ let vertical=false,drag=null,motionFrame=0,wheelTarget=null;
+ const axis=()=>vertical?'y':'x';
+ const offset=()=>vertical?strip.scrollTop:strip.scrollLeft;
+ const viewport=()=>vertical?strip.clientHeight:strip.clientWidth;
+ const coordinate=event=>vertical?event.clientY:event.clientX;
+ const maximum=()=>Math.max(0,(vertical?strip.scrollHeight:strip.scrollWidth)-viewport());
  const clamp=value=>Math.max(0,Math.min(maximum(),value));
- const step=()=>unit(297);
- const update=()=>{chapterRailLeft=strip.scrollLeft;$('.chapter-rail-arrow-left').disabled=strip.scrollLeft<=1;$('.chapter-rail-arrow-right').disabled=strip.scrollLeft>=maximum()-1;};
- const stop=()=>{cancelAnimationFrame(motionFrame);motionFrame=0;strip.classList.remove('is-scrolling');};
- function scrollTo(left,duration=440){
-  stop();const from=strip.scrollLeft;const to=clamp(left);
-  if(motionPreference.matches||Math.abs(to-from)<1){strip.scrollLeft=to;wheelTarget=null;update();return;}
-  strip.classList.add('is-scrolling');const start=performance.now();
-  const tick=now=>{if(!strip.isConnected)return;const t=Math.min(1,(now-start)/duration);strip.scrollLeft=from+(to-from)*(1-(1-t)**4);update();if(t<1)motionFrame=requestAnimationFrame(tick);else{motionFrame=0;wheelTarget=null;strip.classList.remove('is-scrolling');update();}};
+ const step=()=>Math.abs(vertical?strip.children[1].offsetTop-strip.children[0].offsetTop:strip.children[1].offsetLeft-strip.children[0].offsetLeft);
+ function update(){
+  const current=offset();
+  chapterRailPosition[axis()]=current;
+  previous.disabled=current<=1;
+  next.disabled=current>=maximum()-1;
+ }
+ function place(value){
+  if(vertical)strip.scrollTop=value;else strip.scrollLeft=value;
+  update();
+ }
+ function stop(){
+  cancelAnimationFrame(motionFrame);motionFrame=0;
+  strip.classList.remove('is-scrolling');
+ }
+ function scrollTo(value,duration=440){
+  stop();
+  const from=offset(),to=clamp(value);
+  if(motionPreference.matches||duration===0||Math.abs(to-from)<1){place(to);wheelTarget=null;return;}
+  strip.classList.add('is-scrolling');
+  const start=performance.now();
+  function tick(now){
+   if(!strip.isConnected)return;
+   const t=Math.min(1,(now-start)/duration);
+   place(from+(to-from)*(1-(1-t)**4));
+   if(t<1)motionFrame=requestAnimationFrame(tick);
+   else{motionFrame=0;wheelTarget=null;strip.classList.remove('is-scrolling');}
+  }
   motionFrame=requestAnimationFrame(tick);
  }
+ function reveal(index,duration){
+  const cell=strip.children[index],bounds=cell.getBoundingClientRect(),view=strip.getBoundingClientRect();
+  const inset=vertical?unit(13):unit(18)+frame.clientWidth*.045;
+  const leading=vertical?bounds.top-view.top:bounds.left-view.left;
+  const trailing=vertical?bounds.bottom-view.top:bounds.right-view.left;
+  if(leading<inset)scrollTo(offset()+leading-inset,duration);
+  else if(trailing>viewport()-inset)scrollTo(offset()+trailing-viewport()+inset,duration);
+ }
  chapterRailMove=(direction,index)=>{
-  if(index!==undefined){const cell=strip.children[index];const margin=unit(18)+frame.clientWidth*.045;if(cell.offsetLeft<strip.scrollLeft+margin)scrollTo(cell.offsetLeft-margin);else if(cell.offsetLeft+cell.offsetWidth>strip.scrollLeft+strip.clientWidth-margin)scrollTo(cell.offsetLeft+cell.offsetWidth-strip.clientWidth+margin);}
-  else scrollTo(strip.scrollLeft+direction*step()*3);
+  if(index===undefined)scrollTo(offset()+direction*step()*3);
+  else reveal(index);
  };
- strip.scrollLeft=clamp(chapterRailLeft);update();
+ function syncAxis(){
+  const newVertical=getComputedStyle(strip).getPropertyValue('--chapter-axis').trim()==='y';
+  if(newVertical!==vertical){stop();wheelTarget=null;vertical=newVertical;}
+  place(clamp(chapterRailPosition[axis()]));
+  reveal(selectedChapter,0);
+  previous.setAttribute('aria-label',vertical?'向上滚动章节':'向左滚动章节');
+  next.setAttribute('aria-label',vertical?'向下滚动章节':'向右滚动章节');
+  strip.dataset.axis=axis();
+ }
+ syncAxis();
+ document.addEventListener('yoroll:skin-change',syncAxis,options);
+ const resize=new ResizeObserver(update);
+ resize.observe(strip);
  strip.addEventListener('scroll',update,{...options,passive:true});
  strip.addEventListener('dragstart',event=>event.preventDefault(),options);
  strip.addEventListener('wheel',event=>{
-  if(Math.abs(event.deltaX)>Math.abs(event.deltaY)||event.shiftKey)return;
-  event.preventDefault();wheelTarget=clamp((wheelTarget??strip.scrollLeft)+event.deltaY*.95);scrollTo(wheelTarget,330);
+  if(event.shiftKey||event.ctrlKey||event.metaKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  event.preventDefault();
+  const factor=event.deltaMode===1?16:event.deltaMode===2?viewport():1;
+  wheelTarget=clamp((wheelTarget??offset())+event.deltaY*factor*.95);
+  scrollTo(wheelTarget,330);
  },{...options,passive:false});
  strip.addEventListener('pointerdown',event=>{
   if(event.button!==0||event.pointerType!=='mouse')return;
-  stop();wheelTarget=null;drag={id:event.pointerId,startX:event.clientX,startLeft:strip.scrollLeft,lastX:event.clientX,lastTime:event.timeStamp,velocity:0,moved:false};
+  stop();wheelTarget=null;
+  const start=coordinate(event);
+  drag={id:event.pointerId,start,startOffset:offset(),last:start,lastTime:event.timeStamp,velocity:0,moved:false};
  },options);
  strip.addEventListener('pointermove',event=>{
   if(!drag||event.pointerId!==drag.id)return;
-  const distance=event.clientX-drag.startX;
+  const position=coordinate(event),distance=position-drag.start;
   if(!drag.moved&&Math.abs(distance)>6){drag.moved=true;strip.classList.add('is-dragging');strip.setPointerCapture(event.pointerId);}
   if(!drag.moved)return;
-  event.preventDefault();const elapsed=Math.max(1,event.timeStamp-drag.lastTime);drag.velocity=Math.max(-2,Math.min(2,(drag.lastX-event.clientX)/elapsed));drag.lastX=event.clientX;drag.lastTime=event.timeStamp;
-  strip.scrollLeft=clamp(drag.startLeft-distance);update();
+  event.preventDefault();
+  const elapsed=Math.max(1,event.timeStamp-drag.lastTime);
+  drag.velocity=Math.max(-2,Math.min(2,(drag.last-position)/elapsed));
+  drag.last=position;drag.lastTime=event.timeStamp;
+  place(clamp(drag.startOffset-distance));
  },options);
  function endDrag(event){
   if(!drag||event.pointerId!==undefined&&event.pointerId!==drag.id)return;
   const finished=drag;drag=null;strip.classList.remove('is-dragging');
   if(strip.hasPointerCapture(finished.id))strip.releasePointerCapture(finished.id);
-  if(finished.moved){ignoreChapterClickUntil=performance.now()+100;const velocity=event.timeStamp-finished.lastTime>100?0:finished.velocity;scrollTo(Math.round(clamp(strip.scrollLeft+velocity*180)/step())*step(),520);}
+  if(!finished.moved)return;
+  ignoreChapterClickUntil=performance.now()+100;
+  const velocity=event.timeStamp-finished.lastTime>100?0:finished.velocity;
+  const snap=step();
+  if(snap)scrollTo(Math.round(clamp(offset()+velocity*180)/snap)*snap,520);
  }
  strip.addEventListener('pointerup',endDrag,options);strip.addEventListener('pointercancel',endDrag,options);window.addEventListener('blur',endDrag,options);
- chapterControlsCleanup=()=>{stop();controller.abort();strip.classList.remove('is-dragging');};
+ chapterControlsCleanup=()=>{stop();controller.abort();resize.disconnect();strip.classList.remove('is-dragging');};
 }
 const storyTree = window.YorollStoryTree;
 const storyStates = new Map();
@@ -343,6 +415,7 @@ function largeCardDustMarkup(className='node-dust save-dust'){
 function treeView(){
  const chapter=activeChapter(),graph=storyTree.create(chapter),state=currentStoryState();
  const {layout}=graph;
+ const exploration=Math.round(100*graph.nodes.filter(node=>!node.locked).length/graph.nodes.length);
  const root=graph.nodes.find(node=>!graph.edges.some(edge=>edge[1]===node.id));
  const edges=graph.edges.map(([from,to])=>{
   const active=state.path.some((id,index)=>id===from&&state.path[index+1]===to);
@@ -354,7 +427,7 @@ function treeView(){
   const active=node.id===state.node,onRoute=state.path.includes(node.id);
   return `<div class="tree-node-cell ${node.locked?'is-locked':''}" style="--node-x:${node.x};--node-y:${node.y}" data-enter="node" data-tree-depth="${node.column}" data-tree-row="${node.row}"><button class="tree-node ${active?'is-selected':''} ${onRoute?'is-route':''} ${node.locked?'is-locked':'is-explored'}" data-story-node="${node.id}" aria-pressed="${active}" aria-disabled="${node.locked}" ${node.locked?'disabled':''} tabindex="${active&&!node.locked?0:-1}" aria-label="片段 ${node.id}，${node.name}，${node.locked?'未探索，已锁定':`游玩进度 ${node.progress}%，已探索，点击从此处开始`}"><img src="${node.cover}" alt="" draggable="false">${node.locked?`<span class="node-lock" aria-hidden="true">${icon('lock')}</span>`:''}<div class="node-info"><span class="node-number" aria-hidden="true">${node.id}</span><strong>${node.name}</strong>${storyProgressMarkup(node)}</div></button>${node.locked?'':storyDustMarkup()}</div>`;
  }).join('');
- return `${pageHeading('剧情树','chapters')}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height}"><svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true"><path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x}"/>${edges}</svg><div class="tree-root" style="--root-x:${root.x-18};--root-y:${root.y+layout.nodeHeight/2-5}" data-enter="tree-line"></div>${nodes}</div></div></div></div>${footer(`<div class="tree-legend"><span>${icon('lock')} 未探索</span><span><i class="legend-route"></i> 当前路线</span><span class="tree-browse-tip">拖动浏览 · Shift＋滚轮横移</span></div>`,'<span><span class="keycap">↑ ↓ ← →</span> 选择片段</span><span><span class="keycap">Enter</span> 从此处开始</span><span><span class="keycap">Esc</span> 返回</span>')}<div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
+ return `${pageHeading('剧情树','chapters')}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height}"><svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true"><path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x}"/>${edges}</svg><div class="tree-root" style="--root-x:${root.x-18};--root-y:${root.y+layout.nodeHeight/2-5}" data-enter="tree-line"></div>${nodes}</div></div></div></div><div class="tree-tools" data-enter="footer"><div class="tree-exploration"><span>探索度</span><strong>${exploration}%</strong><span class="small-progress" role="progressbar" aria-label="探索度" aria-valuenow="${exploration}" aria-valuemin="0" aria-valuemax="100"><span style="width:${exploration}%"></span></span></div>${button('当前位置','tree-recenter','btn-small')}</div>${footer(`<div class="tree-legend"><span>${icon('lock')} 未探索</span><span><i class="legend-route"></i> 当前路线</span><span class="tree-browse-tip">拖动浏览 · Shift＋滚轮横移</span></div>`,'<span><span class="keycap">↑ ↓ ← →</span> 选择片段</span><span><span class="keycap">Enter</span> 从此处开始</span><span><span class="keycap">Esc</span> 返回</span>')}<div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
 }
 function disposeStoryScroll(){
  treeScrollCleanup?.();treeScrollCleanup=null;treeRevealNode=null;treeViewportMove=null;
@@ -389,9 +462,9 @@ function bindStoryScroll(){
   };
   motionFrame=requestAnimationFrame(tick);
  }
- treeRevealNode=id=>{
+ treeRevealNode=(id,center=false)=>{
   const node=graph.nodes.find(item=>item.id===id);if(!node)return;
-  const target=storyTree.revealPosition(graph,node,{width:viewport.clientWidth/unit(1),height:viewport.clientHeight/unit(1)},{x:viewport.scrollLeft/unit(1),y:viewport.scrollTop/unit(1)});
+  const target=storyTree.revealPosition(graph,node,{width:viewport.clientWidth/unit(1),height:viewport.clientHeight/unit(1)},{x:viewport.scrollLeft/unit(1),y:viewport.scrollTop/unit(1)},{center});
   wheelTarget=null;scrollTo({x:unit(target.x),y:unit(target.y)});
  };
  treeViewportMove=(direction,axis='y')=>{
@@ -593,9 +666,12 @@ function resultDustMarkup(){
   return `<i class="result-mote result-mote--${layer.name}${layer.name==='mid'&&i%7===0?' is-spark':''}" style="left:${pick([2,98],1).toFixed(2)}%;top:${pick(layer.top,2).toFixed(2)}%;--mote-size:${pick(layer.size,3).toFixed(2)};--mote-dx:${pick([-layer.drift,layer.drift],4).toFixed(2)};--mote-rise:${pick(layer.rise,5).toFixed(2)};--mote-duration:${pick(layer.duration,6).toFixed(2)}s;--mote-delay:${-pick([1,24],7).toFixed(2)}s;--mote-strength:${pick(layer.strength,8).toFixed(2)}"></i>`;
  }).join('')).join('')}</div>`;
 }
+function settlementTitle(titles){
+ return Object.entries(titles).map(([skin,title])=>`<span data-title-skin="${skin}">${title}</span>`).join('');
+}
 function resultView(){
  const last=selectedChapter===CHAPTER_PREVIEWS.length-1;
- return `${resultDustMarkup()}<section class="result-layout" aria-labelledby="result-title"><div class="result-emblem" data-enter="result-emblem" aria-hidden="true"><img src="assets/completion-emblem.svg" alt="" draggable="false"></div><div class="result-copy"><div class="result-title-group" data-enter="result-title"><div class="result-title-light" data-enter="result-title-light" aria-hidden="true"><i class="result-title-ray"></i><i class="result-title-ray"></i><i class="result-title-ray"></i></div><h1 id="result-title" aria-label="章节完成">COMPLETED</h1></div><div class="result-divider" data-enter="result-divider" aria-hidden="true"><i></i><i></i></div><p data-enter="result-copy">苦战至此，终得凯旋。感谢各位队友默契相伴，<br>所有付出皆有回响，让我们收下这份来之不易的胜利。</p></div><div class="result-actions"><div data-enter="result-action">${button(last?'查看结局':'进入下一章','result-next','btn-primary')}</div><div data-enter="result-action">${goButton('返回章节选择','chapters')}</div></div></section>${footer('')}`;
+ return `${resultDustMarkup()}<section class="result-layout" aria-labelledby="result-title"><div class="result-emblem" data-enter="result-emblem" aria-hidden="true"><img src="assets/completion-emblem.svg" alt="" draggable="false"></div><div class="result-copy"><div class="result-title-group" data-enter="result-title"><div class="result-title-light" data-enter="result-title-light" aria-hidden="true"><i class="result-title-ray"></i><i class="result-title-ray"></i><i class="result-title-ray"></i></div><h1 id="result-title" aria-label="章节完成">${settlementTitle({nocturne:'COMPLETED',minsu:'章节完成',meinv:`第 ${selectedChapter+1} 章 · 完成`,zh:`第 ${selectedChapter+1} 章`})}</h1></div><div class="result-divider" data-enter="result-divider" aria-hidden="true"><i></i><i></i></div><p data-enter="result-copy">苦战至此，终得凯旋。感谢各位队友默契相伴，<br>所有付出皆有回响，让我们收下这份来之不易的胜利。</p></div><div class="result-actions"><div data-enter="result-action">${button(last?'查看结局':'进入下一章','result-next','btn-primary')}</div><div data-enter="result-action">${goButton('返回章节选择','chapters')}</div></div></section>${footer('')}`;
 }
 function failureEmbersMarkup(){
  const sample=(i,salt)=>{const n=Math.sin((i+1)*97.31+salt*219.7)*41753.29;return n-Math.floor(n);};
@@ -608,7 +684,7 @@ function failureEmbersMarkup(){
 }
 function failureView(){
  const warning='<img src="assets/failure-emblem.svg?v=death-soft-rupture-20261114" alt="" draggable="false">';
- return `${failureEmbersMarkup()}<section class="result-layout failure-layout" aria-labelledby="failure-title"><div class="result-emblem failure-emblem" data-enter="failure-emblem" aria-hidden="true"><span class="failure-emblem-art">${warning}</span>${[0,1,2].map(i=>`<span class="failure-glitch-slice failure-glitch-slice--${i}">${warning}</span>`).join('')}</div><div class="result-copy"><div class="failure-title-group" data-enter="failure-title"><div class="failure-title-glow" aria-hidden="true"></div><h1 id="failure-title" aria-label="挑战失败"><span class="failure-title-outline" aria-hidden="true">YOU ARE DEAD</span>YOU ARE DEAD</h1></div><div class="failure-divider" data-enter="failure-divider" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p data-enter="failure-copy">失误止于此刻，故事还有另一种可能。<br>重新把握时机，让旅程继续。</p></div><div class="result-actions"><div data-enter="failure-action">${button('重新尝试','failure-retry','btn-primary')}</div><div data-enter="failure-action">${goButton('返回章节选择','chapters')}</div></div></section>`;
+ return `${failureEmbersMarkup()}<section class="result-layout failure-layout" aria-labelledby="failure-title"><div class="result-emblem failure-emblem" data-enter="failure-emblem" aria-hidden="true"><span class="failure-emblem-art">${warning}</span>${[0,1,2].map(i=>`<span class="failure-glitch-slice failure-glitch-slice--${i}">${warning}</span>`).join('')}</div><div class="result-copy"><div class="failure-title-group" data-enter="failure-title"><div class="failure-title-glow" aria-hidden="true"></div><h1 id="failure-title" aria-label="挑战失败"><span class="failure-title-outline" aria-hidden="true">YOU ARE DEAD</span>${settlementTitle({nocturne:'YOU ARE DEAD',minsu:'迷失在夜色中',meinv:'错过的约定',zh:'搁牌子'})}</h1></div><div class="failure-divider" data-enter="failure-divider" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p data-enter="failure-copy">失误止于此刻，故事还有另一种可能。<br>重新把握时机，让旅程继续。</p></div><div class="result-actions"><div data-enter="failure-action">${button('重新尝试','failure-retry','btn-primary')}</div><div data-enter="failure-action">${goButton('返回章节选择','chapters')}</div></div></section>`;
 }
 function gameoverParticlesMarkup(){
  const sample=(i,salt)=>{const n=Math.sin((i+1)*83.71+salt*179.3)*43758.51;return n-Math.floor(n);};
@@ -621,7 +697,7 @@ function gameoverParticlesMarkup(){
  }).join('')}</div>`).join('')}</div>`;
 }
 function gameoverView(){
- return `<div class="gameover-atmosphere" data-enter="gameover-atmosphere" aria-hidden="true"><div class="gameover-halo"></div><div class="gameover-light-veil"></div></div><section class="gameover-layout" aria-labelledby="gameover-title"><div class="gameover-mark" data-enter="gameover-mark" aria-hidden="true"><div class="gameover-orbit"><svg class="gameover-diamonds" viewBox="0 0 420 420" fill="none"><path class="gameover-diamond-outer" data-enter="gameover-diamond" pathLength="1" d="M210 12 408 210 210 408 12 210Z"/><path class="gameover-diamond-inner" data-enter="gameover-diamond" pathLength="1" d="M210 55 365 210 210 365 55 210Z"/></svg></div></div>${gameoverParticlesMarkup()}<div class="gameover-heading"><span class="gameover-line gameover-line--left" data-enter="gameover-line" aria-hidden="true"></span><div class="gameover-title-group" data-enter="gameover-title"><div class="gameover-title-light" data-enter="gameover-title-light" aria-hidden="true"></div><h1 id="gameover-title">GAME OVER</h1></div><span class="gameover-line gameover-line--right" data-enter="gameover-line" aria-hidden="true"></span></div><div class="result-actions gameover-actions" data-enter="gameover-action">${goButton('返回主菜单','home','btn-primary')}</div></section>`;
+ return `<div class="gameover-atmosphere" data-enter="gameover-atmosphere" aria-hidden="true"><div class="gameover-halo"></div><div class="gameover-light-veil"></div></div><section class="gameover-layout" aria-labelledby="gameover-title"><div class="gameover-mark" data-enter="gameover-mark" aria-hidden="true"><div class="gameover-orbit"><svg class="gameover-diamonds" viewBox="0 0 420 420" fill="none"><path class="gameover-diamond-outer" data-enter="gameover-diamond" pathLength="1" d="M210 12 408 210 210 408 12 210Z"/><path class="gameover-diamond-inner" data-enter="gameover-diamond" pathLength="1" d="M210 55 365 210 210 365 55 210Z"/></svg></div></div>${gameoverParticlesMarkup()}<div class="gameover-heading"><span class="gameover-line gameover-line--left" data-enter="gameover-line" aria-hidden="true"></span><div class="gameover-title-group" data-enter="gameover-title"><div class="gameover-title-light" data-enter="gameover-title-light" aria-hidden="true"></div><h1 id="gameover-title">${settlementTitle({nocturne:'GAME OVER',minsu:'游戏结束',meinv:'游戏结束',zh:'故事终章'})}</h1></div><span class="gameover-line gameover-line--right" data-enter="gameover-line" aria-hidden="true"></span></div><p class="gameover-copy" data-enter="result-copy">一路走来的选择，汇成了此刻的结局。</p><div class="result-actions gameover-actions" data-enter="gameover-action">${goButton('返回主菜单','home','btn-primary')}</div></section>`;
 }
 const renders={splash:splashView,home:()=>homeView(),cover:()=>homeView(true),chapters:chaptersView,tree:treeView,affinity:affinityView,saves:saveView,settings:settingsView,logout:()=>homeView(),gameplay:gameplayView,pause:pauseView,choice:choiceView,qte:qteView,result:resultView,failure:failureView,gameover:gameoverView,exit:()=>homeView()};
 function setScene(page){
@@ -650,27 +726,30 @@ function enterPage(){
  if(reduced)return;
  $$('[data-enter="brand"]').forEach(el=>enter(el,{y:0,delay:20,duration:550}));
  $$('[data-enter="header"]').reverse().forEach((el,i)=>enter(el,{x:unit(24),y:0,delay:45+i*65,duration:500}));
- $$('[data-enter="menu"]').forEach((el,i)=>enter(el,{y:unit(-22),delay:50+i*65,duration:560}));
+ $$('[data-enter="menu"]').filter(el=>el.getClientRects().length).forEach((el,i)=>{
+  const role=el.matches('.home-item--gameplay')&&document.documentElement.dataset.skin==='meinv'?'home-start':'menu';
+  enterThemed(el,role,i,{y:-22,delay:50,step:65,duration:560});
+ });
  $$('[data-enter="heading"]').forEach(el=>enter(el,{x:unit(-18),y:0,delay:30,duration:560}));
  $$('[data-enter="meta"]').forEach(el=>enter(el,{x:unit(18),y:0,delay:90,duration:580}));
  const groups={ 'chapter-copy':[140,65], 'chapter-card':[300,45], action:[310,65], section:[140,60], setting:[160,42], save:[170,65], affinity:[170,55], profile:[150,55], pause:[100,50], 'choice-title':[130,70],choice:[270,65], 'choice-time':[200,40], 'result-copy':[310,60], 'result-action':[440,85] };
- for(const [name,[delay,step]] of Object.entries(groups))$$(`[data-enter="${name}"]`).forEach((el,i)=>enter(el,{y:unit(18),delay:delay+i*step,duration:650}));
+ for(const [name,[delay,step]] of Object.entries(groups))$$(`[data-enter="${name}"]`).filter(el=>el.getClientRects().length).forEach((el,i)=>enterThemed(el,name,i,{delay,step,duration:650}));
  $$('[data-enter="tree-line"]').forEach(el=>enter(el,{y:0,delay:140,duration:550}));
  $$('[data-enter="tree-connection"]').forEach(el=>animate(el,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:650,delay:180+Math.min(2,Number(el.dataset.treeDepth))*80,easing:'cubic-bezier(.22,.68,.25,1)'}));
  $$('.tree-route.is-active').forEach(el=>animate(el,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:680,delay:250,easing:'cubic-bezier(.22,.68,.25,1)'}));
- $$('[data-enter="node"]').forEach(el=>enter(el,{y:unit(20),scale:.99,delay:180+Math.min(2,Number(el.dataset.treeDepth))*85+Math.min(2,Number(el.dataset.treeRow))*20,duration:680}));
+ $$('[data-enter="node"]').forEach(el=>enterThemed(el,'node',0,{y:20,scale:.99,delay:180+Math.min(2,Number(el.dataset.treeDepth))*85+Math.min(2,Number(el.dataset.treeRow))*20,duration:680}));
  $$('[data-enter="footer"]').forEach(el=>enter(el,{y:unit(8),delay:320,duration:620}));
  $$('[data-enter="subtitle"]').forEach(el=>enter(el,{y:unit(12),delay:250,duration:680}));
- $$('[data-enter="qte"]').forEach(el=>enter(el,{y:unit(14),scale:.94,delay:280,duration:650,blur:2}));
+ $$('[data-enter="qte"]').forEach(el=>enterThemed(el,'qte',0,{y:14,scale:.94,delay:280,duration:650,blur:2}));
  $$('[data-enter="splash-logo"]').forEach(el=>enter(el,{y:unit(10),scale:.97,duration:1500,blur:3}));
  $$('[data-enter="splash-start"]').forEach(el=>enter(el,{y:unit(10),delay:600,duration:1100}));
  $$('[data-enter="wordmark"]').forEach(el=>enter(el,{y:unit(18),scale:.975,blur:5,delay:200,duration:1600}));
  $$('[data-enter="result-emblem"]').forEach(el=>enter(el,{y:unit(12),scale:.95,blur:2,delay:40,duration:1250}));
- $$('[data-enter="result-title"]').forEach(el=>enter(el,{y:unit(16),scale:.985,delay:160,duration:850}));
+ $$('[data-enter="result-title"]').forEach(el=>enterThemed(el,'result-title',0,{y:16,scale:.985,delay:160,duration:850}));
  $$('[data-enter="result-title-light"]').forEach(el=>animate(el,[{opacity:0,transform:'scale3d(.38,.65,1)',offset:0,easing:'cubic-bezier(.22,.61,.36,1)'},{opacity:.9,transform:'scale3d(1.04,1.08,1)',offset:.46,easing:'cubic-bezier(.45,0,.55,1)'},{opacity:.46,transform:'scale3d(1,1,1)',offset:1}],{duration:1500,delay:160,easing:'linear'}));
  $$('[data-enter="result-divider"]').forEach(el=>animate(el,[{opacity:0,transform:'scaleX(.7)'},{opacity:1,transform:'scaleX(1)'}],{duration:1000,delay:260,easing:'cubic-bezier(.16,1,.3,1)'}));
  $$('[data-enter="result-atmosphere"]').forEach(el=>enter(el,{y:0,delay:180,duration:1400}));
- $$('[data-enter="failure-emblem"]').forEach(el=>{
+ if(document.documentElement.dataset.skin==='nocturne')$$('[data-enter="failure-emblem"]').forEach(el=>{
   enter(el,{y:unit(10),scale:.965,blur:1,delay:40,duration:1200});
   const frames=poses=>poses.map(([offset,opacity,x])=>({offset,opacity,transform:`translate3d(${unit(x)}px,0,0)`,easing:'steps(1,end)'}));
   // Follow the selected B cue's two gestures without stretching or repeating it.
@@ -680,7 +759,7 @@ function enterPage(){
    animate(slice,frames([[0,0,0],[.01,0,0],[.02,.5,shift],[.1,.85,shift*-.55],[.18,.3,shift*.3],[.27,.72,shift*-.4],[.36,.5,shift*.25],[.44,0,0],[.61,0,0],[.62,.82,shift*-.7],[.72,.68,shift*.4],[.85,0,0],[1,0,0]]),{duration:1000,delay:170,easing:'linear'});
   });
  });
- $$('[data-enter="failure-title"]').forEach(el=>enter(el,{y:unit(16),scale:.99,delay:170,duration:900}));
+ $$('[data-enter="failure-title"]').forEach(el=>enterThemed(el,'failure-title',0,{y:16,scale:.99,delay:170,duration:900}));
  $$('[data-enter="failure-divider"]').forEach(el=>animate(el,[{opacity:0,transform:'scaleX(.65)'},{opacity:1,transform:'scaleX(1)'}],{duration:1000,delay:280,easing:'cubic-bezier(.16,1,.3,1)'}));
  $$('[data-enter="failure-copy"]').forEach(el=>enter(el,{y:unit(14),delay:340,duration:700}));
  $$('[data-enter="failure-action"]').forEach((el,i)=>enter(el,{y:unit(18),delay:460+i*85,duration:720}));
@@ -689,10 +768,16 @@ function enterPage(){
  $$('[data-enter="gameover-mark"]').forEach(el=>enter(el,{y:0,scale:.96,blur:1,delay:80,duration:1400}));
  $$('[data-enter="gameover-diamond"]').forEach((el,i)=>animate(el,[{opacity:0,strokeDashoffset:1},{opacity:i?.18:.32,strokeDashoffset:0}],{duration:1500+i*100,delay:130+i*180,easing:'cubic-bezier(.22,.61,.36,1)'}));
  $$('[data-enter="gameover-particles"]').forEach((el,i)=>enter(el,{y:0,delay:190+i*140,duration:1100}));
- $$('[data-enter="gameover-title"]').forEach(el=>enter(el,{y:unit(12),scale:.985,blur:2,delay:230,duration:1350}));
+ $$('[data-enter="gameover-title"]').forEach(el=>enterThemed(el,'gameover-title',0,{y:12,scale:.985,blur:2,delay:230,duration:1350}));
  $$('[data-enter="gameover-title-light"]').forEach(el=>animate(el,[{opacity:0,transform:'scale3d(.5,.7,1)',offset:0,easing:'cubic-bezier(.22,.61,.36,1)'},{opacity:.8,transform:'scale3d(1.06,1.08,1)',offset:.5,easing:'cubic-bezier(.45,0,.55,1)'},{opacity:.4,transform:'scale3d(1,1,1)',offset:1}],{duration:1600,delay:230,easing:'linear'}));
  $$('[data-enter="gameover-line"]').forEach((el,i)=>animate(el,[{opacity:0,transform:'scaleX(.18)'},{opacity:1,transform:'scaleX(1)'}],{duration:1300,delay:380+i*60,easing:'cubic-bezier(.16,1,.3,1)'}));
  $$('[data-enter="gameover-action"]').forEach(el=>enter(el,{y:unit(14),delay:790,duration:900}));
+ if(currentPage==='tree'){
+  const skin=document.documentElement.dataset.skin;
+  if(skin==='minsu'||skin==='zh'){
+   animate($('.scene-shade'),[{clipPath:skin==='minsu'?'inset(0 47% 0 47%)':'inset(0 100% 0 0)',opacity:.4},{clipPath:'inset(0)',opacity:1}],{duration:720,easing:skinMotion.chapter().easing});
+  }
+ }
  animateScene();
 }
 async function go(page,{replace=false,skipExit=false,silent=false}={}){
@@ -780,7 +865,7 @@ function choose(index,timedOut=false){
  uiSound.play(timedOut?'select':'confirm');
  choiceAnimation?.pause();
  options.forEach(b=>{b.disabled=true;b.classList.toggle('is-chosen',b===selected);});
- animate(selected,[{background:'#e3e9d80d'},{background:'#e3e9d826'}],{duration:340,easing:'ease-out'},false);
+ animate(selected,skinMotion.choice(),{duration:340,easing:'ease-out'},false);
  toast(timedOut?'已沿当前路线继续':'选择已记录');
  timeout(()=>go('qte'),650);
 }
@@ -936,7 +1021,7 @@ document.addEventListener('ui-audio-state',tryResultSound);
 function continueAfterResult(){
  if(currentPage!=='result'||screen.getAttribute('aria-busy')==='true')return;
  if(selectedChapter===CHAPTER_PREVIEWS.length-1){go('gameover');return;}
- selectedChapter+=1;playbackStoryNode=null;playbackPaused=false;playbackPosition=0;chapterRailLeft=0;
+ selectedChapter+=1;playbackStoryNode=null;playbackPaused=false;playbackPosition=0;resetChapterRail();
  go('gameplay');
 }
 function tryFailureSound(){
@@ -1031,6 +1116,7 @@ function openModal({title,message,confirm='确认',onConfirm,eyebrow='CONFIRM',d
  modalPreviousFocus=document.activeElement;
  confirmAction=onConfirm;
  modalRoot.innerHTML=`<div class="modal-scrim"><section class="modal" data-context="${eyebrow}" data-dialog-kind="${kind}" data-destructive="${danger}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message"><h2 class="modal-caption" id="modal-title"><span class="modal-caption-label">提示</span></h2><p id="modal-message"><span>${title}</span><span>${message}</span></p><div class="modal-actions">${button('取消','modal-cancel','btn-small')}${button(confirm,'modal-confirm','btn-small btn-primary')}</div></section></div>`;
+ skinMotion.applyDialog($('.modal'));
  screen.inert=true;
  enter($('.modal-scrim'),{y:0,duration:220});
  enter($('.modal-caption-label'),{y:unit(4),delay:180,duration:380});
@@ -1076,6 +1162,7 @@ async function closeModal(immediate=false,{silent=false,restoreFocus=true}={}){
   const style=getComputedStyle(element);
   return {element,opacity:style.opacity,transform:style.transform,filter:style.filter};
  });
+ const dialogMotion=skinMotion.dialog();
  const foldDelay=content.some(item=>Number(item.opacity)>.01)?MODAL_CLOSE_TIMING.lead:0;
  const variables={
   '--dialog-fold-mask':surface.maskSize,
@@ -1086,7 +1173,7 @@ async function closeModal(immediate=false,{silent=false,restoreFocus=true}={}){
   '--dialog-fold-header-opacity':header.opacity,
   '--dialog-fold-dots-opacity':dots.opacity,
   '--dialog-fold-delay':`${foldDelay}ms`,
-  '--dialog-fold-duration':`${MODAL_CLOSE_TIMING.surface}ms`,
+  '--dialog-fold-duration':`${dialogMotion.surface}ms`,
   '--dialog-content-exit-duration':`${MODAL_CLOSE_TIMING.content}ms`
  };
  for(const [name,value] of Object.entries(variables))panel.style.setProperty(name,value);
@@ -1099,7 +1186,7 @@ async function closeModal(immediate=false,{silent=false,restoreFocus=true}={}){
   animation.finished.catch(()=>{});
   record.animations.push(animation);
  }
- const veil=node.animate([{opacity:veilOpacity},{opacity:0}],{duration:MODAL_CLOSE_TIMING.veil,delay:foldDelay+MODAL_CLOSE_TIMING.surface-MODAL_CLOSE_TIMING.veil,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+ const veil=node.animate([{opacity:veilOpacity},{opacity:0}],{duration:MODAL_CLOSE_TIMING.veil,delay:foldDelay+dialogMotion.surface-MODAL_CLOSE_TIMING.veil,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
  record.animations.push(veil);
  record.promise=(async()=>{
   await veil.finished.catch(()=>{});
@@ -1122,7 +1209,7 @@ async function confirmModal(){
 }
 function showExit(){openModal({kind:'exit',title:'离开当前故事？',message:'当前进度已保存在本地。你可以随时回来继续。',confirm:'退出',eyebrow:'LEAVE STORY',onConfirm:()=>{go('splash',{silent:true});}});}
 function saveAction(index){
- if(!slots[index])openModal({kind:'save-create',title:`启用存档位 ${index+1}？`,message:'新的故事将从第 1 章开始。现有存档会保留。',confirm:'开始新故事',onConfirm:()=>{slots[index]={chapter:'第 1 章',scene:'race-start-1',date:saveTimestamp(),progress:0};activeSlot=index;selectedChapter=0;chapterRailLeft=0;go('chapters',{silent:true});toast('新的本地演示存档已建立');}});
+ if(!slots[index])openModal({kind:'save-create',title:`启用存档位 ${index+1}？`,message:'新的故事将从第 1 章开始。现有存档会保留。',confirm:'开始新故事',onConfirm:()=>{slots[index]={chapter:'第 1 章',scene:'race-start-1',date:saveTimestamp(),progress:0};activeSlot=index;selectedChapter=0;resetChapterRail();go('chapters',{silent:true});toast('新的本地演示存档已建立');}});
  else if(index===activeSlot){uiSound.play('click',{level:.75});toast('已在使用这个存档');}
  else openModal({kind:'save-switch',title:'切换到这个存档？',message:`将从${slots[index].chapter}的进度继续。`,confirm:'切换存档',onConfirm:()=>{activeSlot=index;refreshSaveSelection();if(window.YorollLayout?.isMobile&&window.YorollLayout.orientation==='portrait')timeout(()=>window.YorollLayout.reveal($('.save-shell.is-active')),680);toast('已切换存档');}});
 }
@@ -1134,6 +1221,7 @@ const actions={
  'logout':()=>{if(signedIn)showLogout();else openModal({kind:'login',title:'登录以同步故事进度',message:'使用演示账号，继续体验你的故事。',confirm:'体验演示账号',eyebrow:'ACCOUNT',onConfirm:()=>{signedIn=true;go('home',{silent:true});toast('欢迎回来');}});},
  'chapter-scroll-left':()=>chapterRailMove?.(-1),
  'chapter-scroll-right':()=>chapterRailMove?.(1),
+ 'tree-recenter':()=>treeRevealNode?.(currentStoryState().node,true),
  'reset-settings':()=>{Object.assign(settingState,{master:100,video:100,sfx:100,music:100,language:'跟随系统'});audioMuted=false;applySoundLevels();uiSound.play('confirm');go('settings',{skipExit:true});toast('已恢复默认设置');},
  'modal-cancel':()=>closeModal(),
  'modal-confirm':confirmModal,
@@ -1249,7 +1337,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&(!event.target.closest('button,a')||event.target.closest('.tree-node'))){event.preventDefault();startStoryNode();return;}
  }
  if(currentPage==='affinity'&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey){event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?AFFINITY_CHARACTERS.length-1:Math.max(0,Math.min(AFFINITY_CHARACTERS.length-1,selectedAffinity+(event.key==='ArrowRight'?1:-1)));selectAffinity(index,{focus:true});return;}
- if(currentPage==='chapters'&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey){event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?CHAPTER_PREVIEWS.length-1:Math.max(0,Math.min(CHAPTER_PREVIEWS.length-1,selectedChapter+(event.key==='ArrowRight'?1:-1)));selectChapter(index,{focus:true});return;}
+ if(currentPage==='chapters'&&(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||$('.chapter-strip')?.dataset.axis==='y'&&['ArrowUp','ArrowDown'].includes(event.key))&&!event.metaKey&&!event.ctrlKey){event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?CHAPTER_PREVIEWS.length-1:Math.max(0,Math.min(CHAPTER_PREVIEWS.length-1,selectedChapter+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1)));selectChapter(index,{focus:true});return;}
  if(currentPage==='chapters'&&event.key==='Enter'&&(!event.target.closest('button')||event.target.closest('.chapter-card'))){event.preventDefault();go('gameplay');}
  if(currentPage==='choice'&&(event.key==='1'||event.key==='2'))choose(Number(event.key)-1);
  if(currentPage==='qte'&&event.key.toLowerCase()==='e')qteHit();

@@ -225,7 +225,7 @@ html[data-skin="minsu"] .glass-menu-check { color: #e2ba83; }
 
 html[data-skin="minsu"] .modal-scrim { background: #070f0ac2; }
 html[data-skin="minsu"] .modal {
-  --dialog-edge-light: url("dialog-title.png") center / 100% 100% no-repeat;
+  --dialog-edge-light: linear-gradient(90deg, transparent 5%, #c4a88465 50%, transparent 95%);
 }
 html[data-skin="minsu"] .modal::before { background: url("paper.webp") center / cover; }
 html[data-skin="minsu"] .modal-caption::before {
