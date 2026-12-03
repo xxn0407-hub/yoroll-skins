@@ -133,16 +133,55 @@ html[data-skin="meinv"] .glass-menu button:is([aria-checked="true"], [aria-selec
   background: #9c547e63;
 }
 html[data-skin="meinv"] .range::-webkit-slider-thumb { background: #ebafd8; }
-html[data-skin="meinv"] .modal-scrim { background: #130e24b9; }
-html[data-skin="meinv"] .modal { --dialog-edge-light: linear-gradient(90deg, transparent, #e19cd94d 50%, transparent); }
+html[data-skin="meinv"] .modal-scrim {
+  background: #110c1caa;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+html[data-skin="meinv"] .modal {
+  --dialog-side-feather: 1%;
+  --dialog-edge-light: linear-gradient(90deg, #d087c631, #edb2e66b 50%, #d087c631);
+}
 html[data-skin="meinv"] .modal::before { background: url("dialog-panel.webp") center / 100% 100% no-repeat; }
 html[data-skin="meinv"] .modal-caption::before {
   background: url("dialog-heading.webp") center / 100% 100% no-repeat;
 }
-html[data-skin="meinv"] .modal-caption-label { color: #321739; }
-html[data-skin="meinv"] .modal .modal-actions [data-action="modal-cancel"] {
-  background: url("button-blue.webp") center / 100% 100% no-repeat;
+html[data-skin="meinv"] .modal-caption::after { content: none; }
+html[data-skin="meinv"] .modal-caption-label { color: #321739; font-weight: 700; }
+html[data-skin="meinv"] .modal .modal-actions .btn {
+  isolation: isolate;
+  overflow: visible;
+  background: none;
   border-color: transparent;
+  box-shadow: none;
+  color: #fff0fb;
+}
+html[data-skin="meinv"] .modal-actions [data-action="modal-confirm"] { --dialog-button: url("button-rose.webp"); }
+html[data-skin="meinv"] .modal .modal-actions .btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  translate: -50% -57%;
+  width: 108%;
+  aspect-ratio: 620 / 226;
+  border-radius: 0;
+  background: var(--dialog-button, url("button-blue.webp")) center / contain no-repeat;
+  opacity: 1;
+  animation: none;
+  transition: filter .3s var(--soft);
+  pointer-events: none;
+}
+html[data-skin="meinv"] .modal .modal-actions .btn::after { content: none; }
+html[data-skin="meinv"] .modal .modal-actions .btn:is(:hover, :focus-visible)::before { filter: brightness(1.23); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="meinv"] .modal .modal-actions [data-action="modal-confirm"]::before {
+    animation: meinv-dialog-glow 4.8s ease-in-out infinite;
+  }
+}
+@keyframes meinv-dialog-glow {
+  0%, 100% { opacity: .86; }
+  50% { opacity: 1; }
 }
 html[data-skin="meinv"] .toast-material {
   background: url("notice.webp") center / 100% 100% no-repeat;

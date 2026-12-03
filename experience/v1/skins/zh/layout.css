@@ -328,25 +328,6 @@ html[data-skin="zh"] .gameover-title-group::before {
   background-size: contain;
 }
 
-html[data-skin="zh"] .modal::before {
-  background: linear-gradient(90deg, transparent, #c3c0b63c 26%, #d7d2c54a 50%, #c3c0b63c 74%, transparent);
-}
-html[data-skin="zh"] .modal-caption::before {
-  background: linear-gradient(90deg, transparent, #d7d4c74f 32%, #f4eee2a8 50%, #d7d4c74f 68%, transparent);
-}
-html[data-skin="zh"] .modal-caption-label { color: #372d24; }
-html[data-skin="zh"] .modal .modal-actions [data-action="modal-cancel"] {
-  background: #ebe3d80b;
-  border-color: #e6ddd68c;
-}
-html[data-skin="zh"] .modal .modal-actions [data-action="modal-confirm"] {
-  background: linear-gradient(180deg, #f4f1e06b, #e9e7d41a 48%, #f6f4e261);
-  border-color: #e6ddd6b3;
-}
-html[data-skin="zh"] .modal .modal-actions [data-action="modal-confirm"]::after {
-  background: linear-gradient(180deg, #faf5eb61, transparent 45%, #f6f0e047);
-}
-
 html[data-skin="zh"] .node-notice { background-image: url("toast-neutral.webp"); }
 html[data-skin="zh"] .node-notice i { background-image: url("crest.webp"); }
 html[data-skin="zh"] .node-notice[data-notice-kind="character"] { background-image: url("toast-jade.webp"); }

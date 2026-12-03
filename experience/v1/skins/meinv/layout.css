@@ -373,8 +373,8 @@ html[data-skin="meinv"] .gameover-heading {
 html[data-skin="meinv"] .gameover-line { display: none; }
 html[data-skin="meinv"] :is(.result-actions, .gameover-actions) { align-items: end; }
 html[data-skin="meinv"] .gameover-actions { position: relative; inset: auto; translate: none; }
-html[data-skin="meinv"] :is(.result-actions, .modal-actions) .btn,
-html[data-skin="meinv"] :is(.result-actions, .modal-actions) .btn.btn-glass::after { background-size: 100% auto; }
+html[data-skin="meinv"] .result-actions .btn,
+html[data-skin="meinv"] .result-actions .btn.btn-glass::after { background-size: 100% auto; }
 html[data-skin="meinv"] .result-atmosphere { opacity: .26; }
 html[data-skin="meinv"] .failure-atmosphere { opacity: .17; }
 

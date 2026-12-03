@@ -229,26 +229,36 @@ html[data-skin="minsu"] .glass-menu button:is([aria-checked="true"], [aria-selec
 html[data-skin="minsu"] .glass-menu button:is(:hover, :focus-visible) { background-color: #974b3052; }
 html[data-skin="minsu"] .glass-menu-check { color: #e2ba83; }
 
-html[data-skin="minsu"] .modal-scrim { background: #070f0ac2; }
+html[data-skin="minsu"] .modal-scrim {
+  background: #060d0bb2;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
 html[data-skin="minsu"] .modal {
-  --dialog-edge-light: linear-gradient(90deg, transparent 5%, #c4a88465 50%, transparent 95%);
+  --dialog-side-feather: 3%;
+  --dialog-edge-light: linear-gradient(90deg, transparent, #c3d4c42e 32%, #c3d4c449 68%, transparent);
 }
 html[data-skin="minsu"] .modal::before { background: url("paper.webp") center / cover; }
 html[data-skin="minsu"] .modal-caption::before {
-  background: url("dialog-title.png") center / 100% 100% no-repeat,
-    linear-gradient(90deg, transparent, #cfb89444 35%, #ead8b84f 50%, #cfb89444 65%, transparent);
+  background: url("dialog-title.png") center / 100% 100% no-repeat;
 }
-html[data-skin="minsu"] .modal-caption-label { color: #20190f; text-shadow: 0 1px 5px #fff0c980; }
+html[data-skin="minsu"] .modal-caption::after {
+  width: min(46%, calc(var(--p) * 230));
+  background: radial-gradient(circle, #16221d 0 1px, transparent 1.5px) left center / 4px 4px no-repeat,
+    radial-gradient(circle, #16221d 0 1px, transparent 1.5px) right center / 4px 4px no-repeat;
+}
+html[data-skin="minsu"] .modal-caption-label { color: #17211e; font-weight: 700; }
 html[data-skin="minsu"] .modal .modal-actions .btn {
-  background: url("tree-brush.webp") center / 100% 100% no-repeat;
+  background: url("tree-brush.webp") center / 100% auto no-repeat;
   border-color: transparent;
-  color: #f4e0bf;
+  border-radius: 0;
+  color: #f8e9d1;
+  box-shadow: none;
 }
-html[data-skin="minsu"] .modal-actions .btn[data-action="modal-cancel"] { opacity: .82; }
+html[data-skin="minsu"] .modal .modal-actions .btn.btn-glass::after { content: none; }
+html[data-skin="minsu"] .modal-actions .btn[data-action="modal-cancel"] { filter: brightness(.88); }
 html[data-skin="minsu"] .modal .modal-actions .btn:is(:hover, :focus-visible) {
-  background-image: url("tree-brush.webp");
-  opacity: 1;
-  filter: brightness(1.19);
+  filter: brightness(1.2);
 }
 
 html[data-skin="minsu"] .toast { color: #f2dfbd; }

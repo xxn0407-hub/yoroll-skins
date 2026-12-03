@@ -215,17 +215,36 @@ html[data-skin="zh"] .glass-menu button:is([aria-checked="true"], [aria-selected
   color: #ffe6b5;
   background: #b47b3f38;
 }
-html[data-skin="zh"] .modal-scrim { background: #150d0ac2; }
+html[data-skin="zh"] .modal-scrim {
+  background: #110d0a94;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
 html[data-skin="zh"] .modal {
-  --dialog-edge-light: linear-gradient(90deg, transparent, #edc58c6e 50%, transparent);
+  --dialog-side-feather: 14%;
+  --dialog-edge-light: linear-gradient(90deg, transparent 5%, #efddba65 45%, #efddba65 55%, transparent 95%);
 }
 html[data-skin="zh"] .modal::before {
-  background: linear-gradient(90deg, transparent, #865a3b59 24%, #ae815e62 50%, #865a3b59 76%, transparent);
+  background: linear-gradient(90deg, #99887116, #c6b69b44 26%, #dbccae4f 50%, #c6b69b44 74%, #99887116);
 }
 html[data-skin="zh"] .modal-caption::before {
-  background: linear-gradient(90deg, transparent, #f0cc9d37 24%, #f0d8b280 50%, #f0cc9d37 76%, transparent);
+  background: var(--dialog-edge-light) left top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, #c7b89b46 28%, #e4d4b88a 50%, #c7b89b46 72%, transparent);
 }
-html[data-skin="zh"] .modal-caption-label { color: #ffe8bc; }
+html[data-skin="zh"] .modal-caption::after { content: none; }
+html[data-skin="zh"] .modal-caption-label { color: #251d15; }
+html[data-skin="zh"] .modal .modal-actions [data-action="modal-cancel"] {
+  background: #2c211520;
+  border-color: #eedec490;
+}
+html[data-skin="zh"] .modal .modal-actions [data-action="modal-confirm"] {
+  background: linear-gradient(180deg, #f2e4c879, #30261c6b 50%, #dec9a779);
+  border-color: #f5e7cbb8;
+  box-shadow: inset 0 0 calc(var(--p) * 12) #f4e6c638;
+}
+html[data-skin="zh"] .modal .modal-actions [data-action="modal-confirm"]::after {
+  background: linear-gradient(180deg, #fbf1d762, transparent 45%, #f4e2be42);
+}
 html[data-skin="zh"] .toast-material {
   background: url("toast-neutral.webp") center / 100% 100% no-repeat;
   backdrop-filter: none;

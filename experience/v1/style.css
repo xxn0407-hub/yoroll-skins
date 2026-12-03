@@ -540,6 +540,8 @@
 }
 .modal{
   --dialog-edge-light:linear-gradient(90deg,transparent 6%,#dce8dd26 32%,#edf2e54d 50%,#dce8dd26 68%,transparent 94%);
+  --dialog-side-feather:22%;
+  --dialog-caption-height:calc(var(--p)*36);
   position:relative;
   isolation:isolate;
   width:100%;
@@ -561,8 +563,8 @@
   background:linear-gradient(90deg,#84949d00,#84949d1f 25%,#a4b1b92e 50%,#84949d1f 75%,#84949d00);
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 7%,#000);
-  mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 7%,#000);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--dialog-side-feather),#000 calc(100% - var(--dialog-side-feather)),transparent),linear-gradient(180deg,transparent,#000 7%,#000);
+  mask-image:linear-gradient(90deg,transparent,#000 var(--dialog-side-feather),#000 calc(100% - var(--dialog-side-feather)),transparent),linear-gradient(180deg,transparent,#000 7%,#000);
   -webkit-mask-composite:source-in;
   mask-composite:intersect;
   -webkit-mask-size:100% 100%,100% 100%;
@@ -592,7 +594,7 @@
   top:0;
   left:0;
   width:100%;
-  height:calc(var(--p)*36);
+  height:var(--dialog-caption-height);
   display:flex;
   align-items:center;
   justify-content:center;

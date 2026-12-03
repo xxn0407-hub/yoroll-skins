@@ -134,8 +134,8 @@ html.mobile-ui{--mobile-px:calc(1px * var(--mobile-visual-scale,.8));--mobile-le
 .mobile-ui .gameover-mark{width:calc(var(--mobile-px)*230);height:calc(var(--mobile-px)*230);}
 .mobile-ui .gameover-actions{top:calc(47% + var(--mobile-px)*136);bottom:auto;width:calc(var(--mobile-px)*210);}
 .mobile-ui .modal-scrim{padding-block:calc(var(--mobile-top) + calc(var(--mobile-px)*12)) calc(var(--mobile-bottom) + calc(var(--mobile-px)*12));overflow:auto;}
-.mobile-ui .modal{width:100%;max-height:calc(var(--app-height,100dvh) - var(--mobile-top) - var(--mobile-bottom) - calc(var(--mobile-px)*24));padding:calc(var(--mobile-px)*36 + 12px) var(--mobile-left) 16px;overflow:auto;}
-.mobile-ui .modal>.modal-caption{height:calc(var(--mobile-px)*36);font-size:max(11px,calc(var(--mobile-px)*16));}
+.mobile-ui .modal{--dialog-caption-height:calc(var(--mobile-px)*36);width:100%;max-height:calc(var(--app-height,100dvh) - var(--mobile-top) - var(--mobile-bottom) - calc(var(--mobile-px)*24));padding:calc(var(--dialog-caption-height) + 12px) var(--mobile-left) 16px;overflow:auto;}
+.mobile-ui .modal>.modal-caption{font-size:max(11px,calc(var(--mobile-px)*16));}
 .mobile-ui .modal-caption::after{width:calc(var(--mobile-px)*148);}
 .mobile-ui .modal p{font-size:max(11px,calc(var(--mobile-px)*15));line-height:1.75;margin-bottom:var(--mobile-space-4);}
 .mobile-ui .modal p>span+span{margin-top:calc(var(--mobile-px)*5);}

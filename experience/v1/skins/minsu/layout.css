@@ -276,11 +276,6 @@ html[data-skin="minsu"] .node-notice[data-notice-kind="character"] { background-
 html[data-skin="minsu"] .node-notice[data-notice-kind="character"] i { background-image: url("node-seal.webp"); }
 html[data-skin="minsu"] .node-notice[data-notice-kind="reward"] { background-image: url("task-paper.webp"); }
 html[data-skin="minsu"] .node-notice[data-notice-kind="reward"] i { background-image: url("node-reward.webp"); }
-html[data-skin="minsu"] .modal .modal-actions [data-action="modal-cancel"] {
-  background: url("confirm-brush.webp") center / 100% 100% no-repeat;
-  border-color: transparent;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html[data-skin="minsu"] .qte-ring::after { animation: minsu-ink-pulse 2.4s ease-out infinite; }
   html[data-skin="minsu"] .chapter-card.is-selected .chapter-artwork { animation: minsu-ink-depth 4.4s ease-in-out infinite; }

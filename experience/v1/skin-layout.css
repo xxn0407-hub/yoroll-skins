@@ -152,6 +152,7 @@ html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .suite-direc
 .node-notice strong { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 html:is([data-skin="minsu"], [data-skin="meinv"]) .modal[data-dialog-kind="qte-exit"] .modal-close {
+  --close-glyph-size: max(14px, calc(var(--p) * 21));
   position: absolute;
   z-index: 2;
   top: 0;
@@ -160,8 +161,13 @@ html:is([data-skin="minsu"], [data-skin="meinv"]) .modal[data-dialog-kind="qte-e
   place-items: center;
   min-width: max(40px, calc(var(--p) * 56));
   min-height: max(36px, calc(var(--p) * 42));
-  font-size: max(18px, calc(var(--p) * 24));
-  color: var(--text);
+  font-size: 0;
+  background: url("assets/dialog-close.webp") center calc((var(--dialog-caption-height) - var(--close-glyph-size)) / 2) / var(--close-glyph-size) no-repeat;
+  opacity: .8;
+  transition: opacity .25s var(--soft);
+}
+html:is([data-skin="minsu"], [data-skin="meinv"]) .modal[data-dialog-kind="qte-exit"] .modal-close:is(:hover, :focus-visible) {
+  opacity: 1;
 }
 .modal:not([data-dialog-kind="qte-exit"]) .modal-close { display: none; }
 
