@@ -4,9 +4,31 @@ html[data-skin="minsu"] :is(.chapter-background, .chapter-card img, .tree-node i
   object-position: 62% center !important;
 }
 
-html[data-skin="minsu"] .chapter-cell:nth-child(even) img,
 html[data-skin="minsu"] .tree-node-cell[data-tree-row="1"] img {
   filter: brightness(.82) saturate(.82);
+}
+
+/* The chapter mockup cycles through the guide, inn, village and forest passage. */
+html[data-skin="minsu"] [data-page="chapters"] :is([data-chapter-index="0"], [data-chapter-index="4"], [data-chapter-index="8"]) {
+  --chapter-art: url("chapter-lantern-guide.webp");
+  --chapter-thumbnail-focus: center 39%;
+}
+html[data-skin="minsu"] [data-page="chapters"] :is([data-chapter-index="1"], [data-chapter-index="5"], [data-chapter-index="9"]) {
+  --chapter-art: url("inn.webp");
+  --chapter-thumbnail-focus: right 43%;
+}
+html[data-skin="minsu"] [data-page="chapters"] :is([data-chapter-index="2"], [data-chapter-index="6"], [data-chapter-index="10"]) {
+  --chapter-art: url("chapter-mountain-village.webp");
+  --chapter-thumbnail-focus: center 47%;
+}
+html[data-skin="minsu"] [data-page="chapters"] :is([data-chapter-index="3"], [data-chapter-index="7"], [data-chapter-index="11"]) {
+  --chapter-art: url("chapter-forest-passage.webp");
+}
+html[data-skin="minsu"] [data-page="chapters"] :is(.chapter-background, .chapter-card img) {
+  content: var(--chapter-art, url("inn.webp"));
+}
+html[data-skin="minsu"] [data-page="chapters"] .chapter-card img {
+  object-position: var(--chapter-thumbnail-focus, center) !important;
 }
 
 html[data-skin="minsu"] .cover-wordmark { visibility: hidden; }
