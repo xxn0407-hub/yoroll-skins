@@ -175,6 +175,31 @@ html[data-skin="zh"] .tree-node.is-locked :is(.node-number, .node-info strong) {
 html[data-skin="zh"] .tree-node .node-progress-track { background-color: #7459384d; }
 html[data-skin="zh"] .tree-node.is-selected .node-progress-fill { background: #a8523b; }
 
+html[data-skin="zh"] .game-frame:is([data-page="settings"], [data-page="pause"]) .scene-shade {
+  background: linear-gradient(0deg, #2a150fb2, #2b160f23 78%), url("silk.webp") center / cover no-repeat;
+}
+html[data-skin="zh"] .settings-layout {
+  --settings-fill: #f2c464;
+  --settings-track: #ae78424a;
+  --settings-thumb: url("skins/zh/settings-thumb.webp");
+}
+html[data-skin="zh"] .settings-layout .setting-group .setting-row {
+  padding-inline: max(5px, calc(var(--p) * 22));
+  border-bottom-color: transparent;
+  background: url("settings-row.webp") center / 100% 87% no-repeat;
+}
+html[data-skin="zh"] .settings-layout .range { --settings-track-height: max(2px, calc(var(--p) * 5)); }
+html[data-skin="zh"] .settings-layout .select-button {
+  color: #f5dcac;
+  background: #632b1c82;
+  border-color: #d7a67465;
+}
+html[data-skin="zh"] [data-page="settings"] [data-action="reset-settings"] {
+  background-image: url("settings-reset.webp");
+  background-size: contain;
+}
+html[data-skin="zh"] [data-page="pause"] :is(.pause-list button, .page-footer) { color: #edd2aa; }
+
 html[data-skin="zh"] .game-frame[data-page="choice"] .choice-panel { width: min(77%, calc(var(--p) * 1050)); bottom: 12%; }
 html[data-skin="zh"] .game-frame[data-page="qte"] .qte-widget { left: 51%; top: 49%; }
 html[data-skin="zh"] .suite-frame:is([data-mode="scene_choice"], [data-mode="sceneclickvideo"]) .suite-play-heading {
@@ -202,6 +227,10 @@ html[data-skin="zh"] .suite-frame:is([data-mode="scene_choice"], [data-mode="sce
 }
 html[data-skin="zh"] .suite-direction { background-image: url("action-cinnabar.webp"); }
 html[data-skin="zh"] .suite-direction[data-dir="left"] { background-image: url("hotspot-label.webp"); color: #493016; }
+html[data-skin="zh"] .suite-frame {
+  --suite-board: #3c271d;
+  --suite-board-light: #8b6a43;
+}
 html[data-skin="zh"] .suite-frame[data-mode="videochoiceloop"] .suite-choice-grid,
 html[data-skin="zh"] .suite-choice-grid:has(> :nth-child(3):last-child) {
   display: grid;
@@ -268,8 +297,15 @@ html[data-skin="zh"] .gameover-copy {
 html[data-skin="zh"] .gameover-layout :is(.gameover-mark, .gameover-diamonds) { visibility: hidden; }
 html[data-skin="zh"] .gameover-heading h1 { font-size: max(24px, calc(var(--p) * 59)); letter-spacing: .15em; }
 html[data-skin="zh"] .gameover-title-group {
-  min-width: 0;
-  padding-inline: max(12px, calc(var(--p) * 38));
+  width: min(44cqw, calc(var(--p) * 670));
+  padding-inline: 0;
+}
+html[data-skin="zh"] .gameover-title-group::before {
+  inset: 50% auto auto 50%;
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  translate: -50% -50%;
+  background-size: contain;
 }
 
 html[data-skin="zh"] .modal::before {
@@ -335,6 +371,14 @@ html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .chapter-actions 
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .chapter-actions > :last-child { grid-column: 1; grid-row: 1; }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .game-frame[data-page="result"] .result-layout,
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .failure-layout {
-  inset: 29% var(--mobile-right) calc(var(--mobile-bottom) + 47px) var(--mobile-left);
+  inset: auto var(--mobile-right) calc(var(--mobile-bottom) + 47px) var(--mobile-left);
+  gap: var(--mobile-space-5);
 }
-html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .game-frame[data-page="result"] .result-actions { gap: var(--mobile-space-2); }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .game-frame[data-page="result"] .result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mobile-space-2);
+  width: min(100%, calc(var(--mobile-px) * 452));
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .game-frame[data-page="result"] .result-actions .btn { width: 100%; }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="zh"] .gameover-title-group { width: min(72cqw, calc(var(--p) * 670)); }

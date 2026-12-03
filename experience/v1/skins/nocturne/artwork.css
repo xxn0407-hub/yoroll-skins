@@ -18,3 +18,7 @@ html[data-skin="nocturne"] .game-frame img[src$="/chapter-harbor.webp"] {
   content: url("harbor.webp");
   object-position: 72% center !important;
 }
+
+html[data-skin="nocturne"] .game-frame[data-page="settings"] .scene-shade {
+  background: linear-gradient(90deg, #080d12ef, #080d12a8 54%, #080d123d);
+}

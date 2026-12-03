@@ -180,3 +180,55 @@ html.mobile-ui[data-ui-orientation="landscape"]:is([data-skin="minsu"], [data-sk
   inset: calc(var(--mobile-top) + 49px) var(--mobile-right) calc(var(--mobile-bottom) + 31px) var(--mobile-left);
   grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
 }
+
+/* The settings cuts share the existing row and slider hit areas. */
+html:not(.mobile-ui):is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout {
+  left: 50%;
+  right: auto;
+  width: min(calc(100% - var(--safe) * 2), calc(var(--p) * 1060));
+  translate: -50% 0;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: calc(var(--p) * 19);
+}
+html:not(.mobile-ui):is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout > * {
+  grid-column: 1;
+}
+.settings-layout {
+  --settings-thumb-size: max(12px, calc(var(--p) * 21));
+}
+.settings-layout .range {
+  --settings-track-height: max(2px, calc(var(--p) * 4));
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout .range::-webkit-slider-runnable-track {
+  height: var(--settings-track-height);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--settings-fill) var(--value), transparent var(--value)),
+    var(--settings-track);
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout .range::-webkit-slider-thumb {
+  width: var(--settings-thumb-size);
+  height: var(--settings-thumb-size);
+  margin-top: calc((var(--settings-track-height) - var(--settings-thumb-size)) / 2);
+  background: var(--settings-thumb) center / contain no-repeat;
+  box-shadow: none;
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout .range::-moz-range-track {
+  height: var(--settings-track-height);
+  border-radius: 999px;
+  background: var(--settings-track);
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout .range::-moz-range-progress {
+  height: var(--settings-track-height);
+  border-radius: 999px;
+  background: var(--settings-fill);
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout .range::-moz-range-thumb {
+  width: var(--settings-thumb-size);
+  height: var(--settings-thumb-size);
+  background: var(--settings-thumb) center / contain no-repeat;
+}
+
+html.mobile-ui:is([data-skin="minsu"], [data-skin="meinv"]) .gameover-layout .gameover-actions {
+  inset: auto;
+  translate: none;
+}

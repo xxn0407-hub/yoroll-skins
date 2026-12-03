@@ -834,8 +834,12 @@ async function go(page,{replace=false,skipExit=false,silent=false}={}){
 function bindPageControls(){
  if(currentPage==='gameplay'&&!galleryPreview){bindPlaybackSeek();bindPlaybackChrome();}
  if(currentPage==='affinity')bindAffinity();
+ if(currentPage==='saves'&&window.YorollLayout?.orientation==='portrait')window.YorollLayout.reveal($('.save-shell.is-active'));
  if(currentPage==='chapters')bindChapterRail();
  if(currentPage==='tree'){frame.dataset.treeNode=currentStoryState().node;frame.dataset.treeTransition='ready';bindStoryScroll();}
+ if(currentPage==='settings'){
+  $('.settings-layout').addEventListener('scroll',adjustOpenLanguageMenu,{passive:true});
+ }
  applySoundLevels();
  $$('.range').forEach(input=>input.addEventListener('input',()=>{settingState[input.dataset.setting]=Number(input.value);input.style.setProperty('--value',`${input.value}%`);input.parentElement.querySelector('output').textContent=`${input.value}%`;applySoundLevels();}));
  $$('.range').forEach(input=>input.addEventListener('change',()=>uiSound.play('select',{level:.35,throttle:220})));
@@ -885,19 +889,25 @@ function rememberPlaybackPosition(){
  const position=Number(playAnimation.currentTime);
  playbackPosition=position>=PLAYBACK_DURATION?0:Math.max(0,position);
 }
-function setOptionsMenu(menu,toggle,open,{restoreFocus=false,direction=1}={}){
+function setOptionsMenu(menu,toggle,open,{restoreFocus=false,direction=1,placeMenu}={}){
  if(!menu||!toggle)return;
  const expanded=toggle.getAttribute('aria-expanded')==='true';
  if(open===expanded)return;
  const wasHidden=menu.hidden,pose=getComputedStyle(menu);
- const from={opacity:wasHidden?0:pose.opacity,transform:wasHidden?`translate3d(0,${unit(OPTIONS_MENU_MOTION.enterOffset)*direction}px,0) scale(${OPTIONS_MENU_MOTION.scale})`:pose.transform};
+ const livePose={opacity:pose.opacity,transform:pose.transform};
  optionsMenuMotions.get(menu)?.cancel();
  toggle.setAttribute('aria-expanded',String(open));
- let motion;
  if(open){
   menu.hidden=false;menu.inert=false;
+  if(placeMenu)direction=placeMenu(menu,toggle);
+ }
+ const from=wasHidden?{opacity:0,transform:`translate3d(0,${unit(OPTIONS_MENU_MOTION.enterOffset)*direction}px,0) scale(${OPTIONS_MENU_MOTION.scale})`}:livePose;
+ let motion;
+ if(open){
   motion=animate(menu,[from,{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:OPTIONS_MENU_MOTION.enter,easing:OPTIONS_MENU_MOTION.enterEasing});
-  menu.querySelector('[aria-checked="true"],[aria-selected="true"]')?.focus({preventScroll:true});
+  const selected=menu.querySelector('[aria-checked="true"],[aria-selected="true"]');
+  if(selected&&placeMenu&&menu.scrollHeight>menu.clientHeight)menu.scrollTop=selected.offsetTop-(menu.clientHeight-selected.offsetHeight)/2;
+  selected?.focus({preventScroll:true});
  }else{
   menu.inert=true;
   if(restoreFocus)toggle.focus({preventScroll:true});
@@ -912,7 +922,29 @@ function setOptionsMenu(menu,toggle,open,{restoreFocus=false,direction=1}={}){
  }).catch(()=>{});
 }
 function setPlaybackSpeedMenu(open,options={}){setOptionsMenu($('#playback-speed-options'),$('#playback-speed-toggle'),open,options);}
-function setLanguageMenu(open,options={}){setOptionsMenu($('#language-options'),$('#language-select'),open,{direction:-1,...options});}
+function placeLanguageMenu(menu,toggle){
+ if(!window.YorollLayout?.isMobile){
+  menu.classList.remove('opens-up');menu.style.removeProperty('max-height');return -1;
+ }
+ const panel=menu.closest('.settings-layout').getBoundingClientRect();
+ const anchor=toggle.getBoundingClientRect();
+ const gap=parseFloat(getComputedStyle(menu).getPropertyValue('--language-menu-gap'))||0;
+ const above=anchor.top-panel.top-gap;
+ const below=panel.bottom-anchor.bottom-gap;
+ const openUp=below<menu.scrollHeight+2&&above>below;
+ menu.classList.toggle('opens-up',openUp);
+ menu.style.maxHeight=`${Math.max(0,Math.floor(openUp?above:below))}px`;
+ return openUp?1:-1;
+}
+function adjustOpenLanguageMenu(){
+ const toggle=$('#language-select[aria-expanded="true"]');
+ if(toggle)placeLanguageMenu($('#language-options'),toggle);
+}
+window.addEventListener('yoroll:layout-change',adjustOpenLanguageMenu);
+function setLanguageMenu(open,options={}){
+ const menu=$('#language-options');
+ setOptionsMenu(menu,$('#language-select'),open,{direction:menu?.classList.contains('opens-up')?1:-1,placeMenu:placeLanguageMenu,...options});
+}
 function setPlaybackRate(rate){
  if(currentPage!=='gameplay'||!PLAYBACK_RATES.includes(rate))return;
  const changed=rate!==playbackRate;
@@ -1301,7 +1333,7 @@ document.addEventListener('keydown',event=>{
     event.preventDefault();
     const options=Array.from(menu.querySelectorAll('button')),index=options.indexOf(document.activeElement);
     const next=event.key==='Home'?0:event.key==='End'?options.length-1:(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length;
-    options[next].focus({preventScroll:true});return;
+    options[next].focus();return;
    }
   }else if(event.target===toggle&&['ArrowUp','ArrowDown'].includes(event.key)){
    event.preventDefault();setLanguageMenu(true);return;

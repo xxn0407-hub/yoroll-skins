@@ -268,6 +268,35 @@ html[data-skin="meinv"] .tree-exploration strong { color: #fff1fc; font-variant-
 html[data-skin="meinv"] .tree-exploration .small-progress { grid-column: 1 / -1; margin: 0; }
 html[data-skin="meinv"] [data-page="tree"] .page-footer { display: none; }
 
+html[data-skin="meinv"] [data-page="settings"] .screen::before {
+  content: "";
+  position: absolute;
+  inset: max(4px, calc(var(--p) * 22));
+  border: max(12px, calc(var(--p) * 42)) solid transparent;
+  border-image: url("settings-panel.webp") 55 72 52 fill stretch;
+  opacity: .83;
+  pointer-events: none;
+}
+html[data-skin="meinv"] .settings-layout {
+  --settings-fill: #8bcff0;
+  --settings-track: #10162c url("skins/meinv/settings-track.webp") center / 100% 100% no-repeat;
+  --settings-thumb: url("skins/meinv/settings-thumb.webp");
+}
+html[data-skin="meinv"] .settings-layout .setting-group .setting-row {
+  padding-inline: max(5px, calc(var(--p) * 14));
+  border-bottom-color: transparent;
+  background: url("settings-row.webp") center / 100% 86% no-repeat;
+}
+html[data-skin="meinv"] .settings-layout .range { --settings-track-height: max(3px, calc(var(--p) * 7)); }
+html[data-skin="meinv"] .settings-layout .range:hover { filter: brightness(1.1); }
+html[data-skin="meinv"] .settings-layout :is(.setting-row, .setting-row output) { color: #f0dff5; }
+html[data-skin="meinv"] .settings-layout .settings-note { color: #c5bad7; }
+html[data-skin="meinv"] .settings-layout .select-button { border-color: #c5a3d76e; background: #171731aa; }
+html.mobile-ui[data-skin="meinv"] .settings-layout {
+  left: calc(var(--mobile-left) + var(--mobile-space-2));
+  right: calc(var(--mobile-right) + var(--mobile-space-2));
+}
+
 html[data-skin="meinv"] .game-frame[data-page="choice"] .choice-panel { width: min(85%, calc(var(--p) * 1120)); bottom: 10%; }
 html[data-skin="meinv"] .choice-options { gap: calc(var(--p) * 40); }
 html[data-skin="meinv"] .game-frame[data-page="qte"] .qte-widget { left: 50%; top: 49%; }
@@ -281,6 +310,10 @@ html[data-skin="meinv"] .suite-frame[data-mode="sceneclickvideo"] .suite-play-he
   font-size: max(11px, calc(var(--p) * 16));
 }
 html[data-skin="meinv"] .suite-direction { background-image: url("point-label.webp"); }
+html[data-skin="meinv"] .suite-frame {
+  --suite-board: #302645;
+  --suite-board-light: #7d5c81;
+}
 html[data-skin="meinv"] .suite-hotspot .hotspot-label {
   top: auto;
   bottom: 100%;
@@ -331,6 +364,8 @@ html[data-skin="meinv"] .gameover-heading {
 html[data-skin="meinv"] .gameover-line { display: none; }
 html[data-skin="meinv"] :is(.result-actions, .gameover-actions) { align-items: end; }
 html[data-skin="meinv"] .gameover-actions { position: relative; inset: auto; translate: none; }
+html[data-skin="meinv"] :is(.result-actions, .modal-actions) .btn,
+html[data-skin="meinv"] :is(.result-actions, .modal-actions) .btn.btn-glass::after { background-size: contain; }
 html[data-skin="meinv"] .result-atmosphere { opacity: .26; }
 html[data-skin="meinv"] .failure-atmosphere { opacity: .17; }
 
@@ -397,6 +432,16 @@ html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .home-item--ga
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser { bottom: calc(var(--mobile-bottom) + 47px); }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .game-frame[data-page="choice"] .choice-panel { width: 90%; }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] :is(.result-layout, .gameover-layout) {
-  inset: 32% var(--mobile-right) calc(var(--mobile-bottom) + 44px) var(--mobile-left);
+  inset: auto var(--mobile-right) calc(var(--mobile-bottom) + 44px) var(--mobile-left);
   width: auto;
+  gap: var(--mobile-space-5);
 }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .game-frame:is([data-page="result"], [data-page="failure"], [data-page="gameover"]) .scene-shade {
+  background: linear-gradient(0deg, #131123f2 5%, #151329b3 40%, #18163126 70%, #17132616);
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .game-frame:is([data-page="failure"], [data-page="gameover"]) .scene-shade {
+  background: linear-gradient(0deg, #151123 4%, #18162cc2 36%, #1d15351c 71%),
+    url("city-haze.webp") 44% center / cover no-repeat;
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .result-actions { align-items: start; }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .gameover-heading { padding-bottom: var(--mobile-space-3); }

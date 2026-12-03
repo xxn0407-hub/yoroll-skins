@@ -78,8 +78,8 @@ html[data-skin="minsu"] [data-page="chapters"] .back-button svg {
 
 html[data-skin="minsu"] .tree-node { overflow: visible; border-radius: 0; }
 html[data-skin="minsu"] .tree-node .node-info {
-  inset: calc(100% - var(--p) * 9) 6% auto;
-  padding: calc(var(--p) * 4) 5% 0;
+  inset: calc(100% + var(--p) * 4) 6% auto;
+  padding: 0;
   row-gap: calc(var(--p) * 3);
   align-items: center;
   color: #3d2d1c;
@@ -87,10 +87,26 @@ html[data-skin="minsu"] .tree-node .node-info {
 html[data-skin="minsu"] .tree-node .node-info strong {
   z-index: 1;
   margin: 0;
-  padding: 0 calc(var(--p) * 8);
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 .65em;
+  line-height: 1.55;
   color: #352719;
   text-shadow: none;
 }
+html[data-skin="minsu"] .tree-node .node-info strong::before {
+  inset: 0;
+  border-inline: .65em solid transparent;
+  border-image: url("tree-name.png") 0 20 fill stretch;
+  background: none;
+}
+html[data-skin="minsu"] .tree-node.is-selected .node-info strong::before {
+  border-image-source: url("tree-name-selected.png");
+  background: none;
+}
+html[data-skin="minsu"] .tree-node.is-locked .node-info strong::before { content: none; }
+html[data-skin="minsu"] .tree-node .node-number { font-size: max(10px, calc(var(--p) * 19)); }
+html[data-skin="minsu"] .tree-node.is-locked .node-info strong { color: #463325; text-shadow: 0 0 3px #fde6ba80; }
 html[data-skin="minsu"] .tree-node.is-selected .node-info strong { color: #fff0cc; }
 html[data-skin="minsu"] .tree-node .node-number,
 html[data-skin="minsu"] .tree-node .node-progress { color: #3e2e20; }
@@ -107,6 +123,43 @@ html[data-skin="minsu"] .tree-node.is-selected::after {
   text-align: center;
   opacity: .9;
 }
+
+html[data-skin="minsu"] .game-frame[data-page="settings"] .scene-shade {
+  background: url("settings-paper.webp") center / cover no-repeat;
+}
+html[data-skin="minsu"] .settings-layout {
+  --settings-fill: #9c4b32;
+  --settings-track: #67412b45;
+  --settings-thumb: url("skins/minsu/settings-thumb.webp");
+}
+html[data-skin="minsu"] .game-frame[data-page="settings"] :is(.back-heading, .back-button, .setting-row, .setting-row output, .settings-note, .sound-state-button) {
+  color: #38271c;
+  text-shadow: 0 0 5px #f5dfad55;
+}
+html[data-skin="minsu"] .settings-layout .setting-row { border-bottom-color: #573b282e; }
+html[data-skin="minsu"] .settings-layout .sound-setting {
+  background: url("settings-rule.webp") bottom center / 85% auto no-repeat;
+  border-bottom: 0;
+}
+html[data-skin="minsu"] .settings-layout .select-button {
+  color: #3b281a;
+  background: none;
+  border: 5px solid transparent;
+  border-image: url("settings-field.webp") 8 fill stretch;
+}
+html[data-skin="minsu"] .settings-layout .select-options {
+  background: url("settings-menu.webp") center / cover no-repeat;
+  border-color: #7450347a;
+}
+html[data-skin="minsu"] .settings-layout .select-options button { color: #3a271c; }
+html[data-skin="minsu"] .settings-layout .select-options button[aria-selected="true"] {
+  background: #9e49304a;
+  border-color: #91473255;
+  color: #352018;
+}
+html[data-skin="minsu"] .settings-layout .glass-menu-check { color: #7f3120; }
+html[data-skin="minsu"] [data-page="settings"] [data-action="reset-settings"] { color: #f9e3ba; }
+html[data-skin="minsu"] [data-page="settings"] :is(.page-footer, .keycap) { color: #3b2a1d; }
 
 html[data-skin="minsu"] .game-frame[data-page="choice"] .choice-panel {
   bottom: 13%;
@@ -142,6 +195,10 @@ html[data-skin="minsu"] .suite-frame[data-mode="videochoiceloop"] .suite-choice-
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 html[data-skin="minsu"] .suite-direction { background-image: url("choice-ink.webp"); }
+html[data-skin="minsu"] .suite-frame {
+  --suite-board: #253228;
+  --suite-board-light: #776249;
+}
 html[data-skin="minsu"] .suite-hotspot .hotspot-label {
   top: auto;
   bottom: 100%;
@@ -217,7 +274,15 @@ html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .chapter-brows
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .chapter-browser .chapter-info { text-align: left; }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .chapter-browser .small-progress { margin-inline-start: 0; }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] :is(.result-layout, .gameover-layout) {
-  inset: 30% var(--mobile-right) calc(var(--mobile-bottom) + 42px) var(--mobile-left);
+  inset: auto var(--mobile-right) calc(var(--mobile-bottom) + 42px) var(--mobile-left);
   width: auto;
+  gap: var(--mobile-space-5);
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .gameover-copy { margin: 0; }
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .game-frame:is([data-page="result"], [data-page="failure"], [data-page="gameover"]) .scene-shade {
+  background: linear-gradient(0deg, #081410f5 5%, #0b1814b0 38%, #0d1c1712 66%, #0d1c1726);
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] [data-page="failure"] .scene-shade {
+  box-shadow: inset 0 0 60px #82251c66;
 }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] .game-frame[data-page="choice"] .choice-panel { width: 90%; }

@@ -85,7 +85,8 @@ html.mobile-ui{--mobile-px:calc(1px * var(--mobile-visual-scale,.8));--mobile-le
 .mobile-ui .sound-state-button{height:calc(var(--mobile-px)*44);min-width:calc(var(--mobile-px)*72);font-size:max(11px,calc(var(--mobile-px)*15));}
 .mobile-ui .language{margin-top:var(--mobile-space-2);}
 .mobile-ui .select-button{min-height:calc(var(--mobile-px)*44);height:calc(var(--mobile-px)*44);padding:0 calc(var(--mobile-px)*13);font-size:max(11px,calc(var(--mobile-px)*15));}
-.mobile-ui .select-options{position:fixed;left:auto;right:var(--mobile-right);top:auto;bottom:calc(var(--mobile-bottom) + calc(var(--mobile-px)*72));width:min(calc(var(--mobile-px)*340),calc(100vw - var(--mobile-left) - var(--mobile-right)));max-height:calc(var(--app-height,100dvh) - var(--mobile-top) - var(--mobile-bottom) - calc(var(--mobile-px)*96));overflow:auto;z-index:20;}
+.mobile-ui .select-options{--language-menu-gap:var(--mobile-space-2);top:calc(100% + var(--language-menu-gap));overflow:auto;overscroll-behavior:contain;z-index:20;}
+.mobile-ui .select-options.opens-up{top:auto;bottom:calc(100% + var(--language-menu-gap));transform-origin:50% 100%;}
 .mobile-ui .glass-menu button{min-height:calc(var(--mobile-px)*44);font-size:max(11px,calc(var(--mobile-px)*15));padding-inline:calc(var(--mobile-px)*14);}
 .mobile-ui .settings-note{font-size:max(11px,calc(var(--mobile-px)*12));line-height:1.8;margin:12px 0 0;}
 .mobile-ui .game-hud{left:var(--mobile-left);right:var(--mobile-right);top:calc(var(--mobile-top) + calc(var(--mobile-px)*8));gap:calc(var(--mobile-px)*12);min-height:calc(var(--mobile-px)*44);}
@@ -142,11 +143,12 @@ html.mobile-ui{--mobile-px:calc(1px * var(--mobile-visual-scale,.8));--mobile-le
 .mobile-ui .modal-actions .btn{flex:0 1 calc(var(--mobile-px)*180);min-width:0;height:calc(var(--mobile-px)*46);min-height:calc(var(--mobile-px)*44);font-size:max(11px,calc(var(--mobile-px)*15));}
 .mobile-ui .toast{top:calc(var(--mobile-top) + 56px);min-width:min(calc(var(--mobile-px)*280),calc(100% - var(--mobile-left) - var(--mobile-right)));max-width:calc(100% - var(--mobile-left) - var(--mobile-right));font-size:max(11px,calc(var(--mobile-px)*14));line-height:1.6;padding:8px 20px;text-align:center;}
 
-html.mobile-ui[data-ui-orientation=landscape] .setting-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--mobile-space-4);}
-html.mobile-ui[data-ui-orientation=landscape] .settings-layout{top:calc(var(--mobile-top) + 56px);}
+html.mobile-ui[data-ui-orientation=landscape] .setting-group{display:contents;}
+html.mobile-ui[data-ui-orientation=landscape] .settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 var(--mobile-space-5);}
+html.mobile-ui[data-ui-orientation=landscape] .settings-layout:has(.select-options:not([hidden])){bottom:calc(var(--mobile-bottom) + var(--mobile-space-2));}
 html.mobile-ui[data-ui-orientation=landscape] .setting-row{height:44px;}
-html.mobile-ui[data-ui-orientation=landscape] .language{width:calc(50% - calc(var(--mobile-px)*12));margin-top:calc(var(--mobile-px)*4);}
-html.mobile-ui[data-ui-orientation=landscape] .settings-note{position:static;max-width:none;margin:12px 0 0;}
+html.mobile-ui[data-ui-orientation=landscape] .language{margin-top:0;}
+html.mobile-ui[data-ui-orientation=landscape] .settings-note{grid-column:1/-1;max-width:none;margin:var(--mobile-space-2) 0 0;}
 
 html.mobile-ui[data-ui-orientation=landscape]{--mobile-gutter:16px;}
 html.mobile-ui[data-ui-orientation=portrait]{--mobile-left:calc(env(safe-area-inset-left,0px) + var(--mobile-gutter));--mobile-right:calc(env(safe-area-inset-right,0px) + var(--mobile-gutter));}
@@ -162,9 +164,9 @@ html.mobile-ui[data-ui-orientation=portrait] .chapter-actions{width:100%;display
 html.mobile-ui[data-ui-orientation=portrait] .chapter-actions .btn{width:100%;min-width:0;height:calc(var(--mobile-px)*48);padding-inline:min(9px,3cqw);}
 html.mobile-ui[data-ui-orientation=portrait] .chapter-card{width:min(60.8vw,calc(var(--mobile-px)*300));height:auto;aspect-ratio:16/9;}
 html.mobile-ui[data-ui-orientation=portrait] .saves-layout{left:0;right:0;translate:0 0;width:100%;}
-html.mobile-ui[data-ui-orientation=portrait] .saves-grid{gap:var(--mobile-space-3);overflow-x:auto;overflow-y:hidden;padding:16px var(--mobile-right) 16px var(--mobile-left);scroll-snap-type:x proximity;scroll-padding-inline:var(--mobile-left);scrollbar-width:none;touch-action:pan-x;justify-content:flex-start;}
-html.mobile-ui[data-ui-orientation=portrait] .save-shell{flex:0 0 min(57.6vw,calc(var(--mobile-px)*280));scroll-snap-align:center;transition:flex-basis .65s var(--ease);}
-html.mobile-ui[data-ui-orientation=portrait] .save-shell.is-active{flex:0 0 min(65.6vw,calc(var(--mobile-px)*320));}
+html.mobile-ui[data-ui-orientation=portrait] .saves-grid{--save-active-width:min(64vw,calc(var(--mobile-px)*312));gap:var(--mobile-space-3);overflow-x:auto;overflow-y:hidden;padding:16px max(var(--mobile-right),calc((100% - var(--save-active-width))/2)) 16px max(var(--mobile-left),calc((100% - var(--save-active-width))/2));scroll-snap-type:x proximity;scrollbar-width:none;touch-action:pan-x;justify-content:flex-start;}
+html.mobile-ui[data-ui-orientation=portrait] .save-shell{flex:0 0 min(56vw,calc(var(--mobile-px)*280));scroll-snap-align:center;transition:flex-basis .65s var(--ease);}
+html.mobile-ui[data-ui-orientation=portrait] .save-shell.is-active{flex:0 0 var(--save-active-width);}
 html.mobile-ui[data-ui-orientation=portrait] .save-card{min-height:calc(var(--mobile-px)*330);}
 html.mobile-ui[data-ui-orientation=portrait] .save-cover{height:calc(var(--mobile-px)*220);}
 html.mobile-ui[data-ui-orientation=portrait] .save-info{padding:var(--mobile-space-4);}
