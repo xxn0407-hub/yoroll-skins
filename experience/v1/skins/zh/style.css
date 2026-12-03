@@ -163,7 +163,8 @@ html[data-skin="zh"] .tree-node {
 }
 html[data-skin="zh"] .tree-node img,
 html[data-skin="zh"] .tree-node::after {
-  mask: url("node-mask.webp") center / 91% 87% no-repeat;
+  /* Fit the artwork to the opening of the 317 × 206 frame at 106% scale. */
+  mask: url("node-mask.webp") center / calc(106% * 287 / 317) calc(106% * 183 / 206) no-repeat;
 }
 html[data-skin="zh"] .tree-node::after {
   inset: 0;
@@ -180,6 +181,7 @@ html[data-skin="zh"] .tree-node::before {
   pointer-events: none;
 }
 html[data-skin="zh"] .tree-node.is-selected::before {
+  inset: -6.5% -4%;
   background-image: url("node-selected.webp");
   filter: saturate(.7) brightness(.9);
 }

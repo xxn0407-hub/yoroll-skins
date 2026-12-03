@@ -81,6 +81,12 @@ html:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .chapter-ind
   white-space: nowrap;
 }
 .chapter-artwork { display: contents; }
+.saves-layout .section-line { justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .affinity-art,
+  .affinity-art img { transition: none; }
+}
 
 html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow {
   left: 50%;
@@ -182,6 +188,12 @@ html.mobile-ui[data-ui-orientation="landscape"]:is([data-skin="minsu"], [data-sk
 }
 
 /* The settings cuts share the existing row and slider hit areas. */
+.setting-range-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
 html:not(.mobile-ui):is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .settings-layout {
   left: 50%;
   right: auto;

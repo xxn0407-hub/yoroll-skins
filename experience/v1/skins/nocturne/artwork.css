@@ -20,5 +20,18 @@ html[data-skin="nocturne"] .game-frame img[src$="/chapter-harbor.webp"] {
 }
 
 html[data-skin="nocturne"] .game-frame[data-page="settings"] .scene-shade {
-  background: linear-gradient(90deg, #080d12ef, #080d12a8 54%, #080d123d);
+  background: linear-gradient(90deg, #080d12e8 12%, #080d12a6 51%, #080d121f 93%);
+}
+html[data-skin="nocturne"] .game-frame[data-page="settings"] .scene {
+  filter: blur(max(12px, calc(var(--p) * 28))) brightness(.74);
+}
+
+html[data-skin="nocturne"] .qte-ring {
+  background: url("qte-ring.webp") center / contain no-repeat;
+}
+html[data-skin="nocturne"] .qte-ring circle:first-child { stroke-opacity: .4; }
+html[data-skin="nocturne"] #qte-progress {
+  stroke: #efdfb9;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px #e5d29d66);
 }

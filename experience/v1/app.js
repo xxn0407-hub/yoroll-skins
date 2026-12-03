@@ -573,7 +573,7 @@ function saveView(){
   const number=save?String(Number(save.chapter.match(/\d+/)?.[0]||1)).padStart(2,'0'):'';
   return `<div class="save-shell ${active?'is-active':''}" data-enter="save"><div class="save-meta">${save?`<span class="save-date">保存于 <span>${save.date}</span></span><button class="delete-save" data-action="delete-${index}" aria-label="删除存档位 ${index+1}">${icon('trash')}</button>`:''}</div><button class="save-card ${active?'selected':''} ${save?'':'empty-save'}" data-action="save-${index}" aria-label="存档位 ${index+1}${save?'，'+save.chapter+'，'+sceneLabel(save):'，创建新存档'}" ${save?`aria-pressed="${active}"`:''}>${save?`<div class="save-cover"><img src="assets/garage.jpg" alt=""></div><span class="save-active" aria-hidden="${!active}">${icon('check')}当前存档</span><div class="save-info"><div><span class="save-number" aria-hidden="true">${number}</span><h2>${sceneLabel(save)}</h2></div><span class="save-percent" aria-label="章节进度 ${save.progress}%">${save.progress}%</span></div>`:`<div class="save-empty-copy"><span class="plus" aria-hidden="true">＋</span><small>创建新存档</small></div>`}</button>${save?largeCardDustMarkup():''}</div>`;
  }).join('');
- return `${pageHeading('切换存档','home')}<section class="saves-layout"><div class="section-line" data-enter="section"><span>选择一个故事进度</span><span>本机存档 · ${slots.filter(Boolean).length} / 3</span></div><div class="saves-grid">${cards}</div></section>${footer()}`;
+ return `${pageHeading('切换存档','home')}<section class="saves-layout"><div class="section-line" data-enter="section"><span>本机存档 · ${slots.filter(Boolean).length} / 3</span></div><div class="saves-grid">${cards}</div></section>${footer()}`;
 }
 function refreshSaveSelection(){
  $$('.save-shell').forEach((shell,index)=>{
@@ -638,7 +638,7 @@ function bindAffinity(){
 function settingsView(){
  return `${pageHeading('设置',previousPage==='pause'?'pause':'home')}
  <section class="settings-layout"><div class="setting-group">
- ${settingsRows.map(([key,label])=>`<label class="setting-row" data-enter="setting"><span>${label}</span><input class="range" type="range" min="0" max="100" value="${settingState[key]}" data-setting="${key}" style="--value:${settingState[key]}%" aria-label="${label}"><output>${settingState[key]}%</output></label>`).join('')}
+ ${settingsRows.map(([key,label])=>`<label class="setting-row" data-enter="setting"><span>${label}</span><span class="setting-range-control"><input class="range" type="range" min="0" max="100" value="${settingState[key]}" data-setting="${key}" style="--value:${settingState[key]}%" aria-label="${label}"></span><output>${settingState[key]}%</output></label>`).join('')}
  <div class="setting-row sound-setting" data-enter="setting"><span>全部声音</span><div class="sound-controls"><button class="sound-state-button" data-action="sound-toggle" aria-label="全部声音" aria-pressed="${!audioMuted}"><span class="sound-indicator"></span><span data-sound-label>${audioMuted?'关闭':'开启'}</span></button></div></div></div>
  <div class="setting-row language" data-enter="setting"><span>语言</span><div class="select-wrap"><button class="select-button" id="language-select" aria-label="语言，当前${settingState.language}" aria-expanded="false" aria-haspopup="listbox" aria-controls="language-options"><span>${settingState.language}</span>${icon('chevron')}</button><div class="select-options glass-menu" id="language-options" role="listbox" aria-label="语言" hidden>${['跟随系统','简体中文','English','日本語'].map(label=>`<button type="button" role="option" tabindex="-1" aria-selected="${label===settingState.language}" data-language="${label}"><span>${label}</span><span class="glass-menu-check">${icon('check')}</span></button>`).join('')}</div></div></div><p class="settings-note" data-enter="footer">主音量控制整体 · 音效与音乐分别调节</p></section>${footer(button('恢复默认','reset-settings','btn-small'),'<span><span class="keycap">Esc</span> 返回</span>')}`;
 }
@@ -743,7 +743,10 @@ function enterPage(){
  $$('[data-enter="qte"]').forEach(el=>enterThemed(el,'qte',0,{y:14,scale:.94,delay:280,duration:650,blur:2}));
  $$('[data-enter="splash-logo"]').forEach(el=>enter(el,{y:unit(10),scale:.97,duration:1500,blur:3}));
  $$('[data-enter="splash-start"]').forEach(el=>enter(el,{y:unit(10),delay:600,duration:1100}));
- $$('[data-enter="wordmark"]').forEach(el=>enter(el,{y:unit(18),scale:.975,blur:5,delay:200,duration:1600}));
+ $$('[data-enter="wordmark"]').forEach(async el=>{
+  try{await el.querySelector('img').decode();}catch{return;}
+  if(el.isConnected)enter(el,{y:unit(18),scale:.975,blur:5,delay:200,duration:1600});
+ });
  $$('[data-enter="result-emblem"]').forEach(el=>enter(el,{y:unit(12),scale:.95,blur:2,delay:40,duration:1250}));
  $$('[data-enter="result-title"]').forEach(el=>enterThemed(el,'result-title',0,{y:16,scale:.985,delay:160,duration:850}));
  $$('[data-enter="result-title-light"]').forEach(el=>animate(el,[{opacity:0,transform:'scale3d(.38,.65,1)',offset:0,easing:'cubic-bezier(.22,.61,.36,1)'},{opacity:.9,transform:'scale3d(1.04,1.08,1)',offset:.46,easing:'cubic-bezier(.45,0,.55,1)'},{opacity:.46,transform:'scale3d(1,1,1)',offset:1}],{duration:1500,delay:160,easing:'linear'}));
@@ -841,7 +844,7 @@ function bindPageControls(){
   $('.settings-layout').addEventListener('scroll',adjustOpenLanguageMenu,{passive:true});
  }
  applySoundLevels();
- $$('.range').forEach(input=>input.addEventListener('input',()=>{settingState[input.dataset.setting]=Number(input.value);input.style.setProperty('--value',`${input.value}%`);input.parentElement.querySelector('output').textContent=`${input.value}%`;applySoundLevels();}));
+ $$('.range').forEach(input=>input.addEventListener('input',()=>{settingState[input.dataset.setting]=Number(input.value);input.style.setProperty('--value',`${input.value}%`);input.closest('.setting-row').querySelector('output').textContent=`${input.value}%`;applySoundLevels();}));
  $$('.range').forEach(input=>input.addEventListener('change',()=>uiSound.play('select',{level:.35,throttle:220})));
  $('#language-select')?.addEventListener('click',()=>{
   setLanguageMenu($('#language-select').getAttribute('aria-expanded')!=='true');

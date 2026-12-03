@@ -15,28 +15,33 @@ html[data-skin="minsu"] .game-frame[data-page="chapters"] .scene-shade {
     linear-gradient(0deg, #091811ed, transparent 57%);
 }
 html[data-skin="minsu"] .chapter-rail .chapter-strip {
-  background: url("chapter-cord.webp") calc(var(--p) * 7) 0 / max(2px, calc(var(--p) * 8)) auto repeat-y;
+  --chapter-cord-center: calc(var(--p) * 13);
+  --chapter-pin-width: calc(var(--p) * 39);
+  --chapter-pin-reach: calc(var(--p) * 28);
+  --chapter-pin-overlap: calc(var(--p) * 4);
+  padding-inline-start: calc(var(--chapter-cord-center) + var(--chapter-pin-reach) - var(--chapter-pin-overlap));
+  background: url("chapter-cord.webp") calc(var(--chapter-cord-center) - var(--p) * 5.5) 0 / calc(var(--p) * 11) auto repeat-y;
 }
-html[data-skin="minsu"] .chapter-cell::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: calc(var(--p) * -13);
-  translate: -50% -50%;
-  width: max(9px, calc(var(--p) * 16));
-  aspect-ratio: 1;
-  background: url("chapter-pin.png") center / contain no-repeat;
-  pointer-events: none;
-}
-html[data-skin="minsu"] .chapter-card {
+html[data-skin="minsu"] .chapter-rail .chapter-card {
   --chapter-material: url("chapter-open.webp");
   --chapter-overlay: url("chapter-open-overlay.webp");
   border-radius: calc(var(--p) * 5);
   border: 0;
   background: #101912 var(--chapter-material) center / 100% 100% no-repeat;
   isolation: isolate;
+  overflow: visible;
+  transform-origin: calc(var(--chapter-pin-overlap) - var(--chapter-pin-reach)) center;
 }
-html[data-skin="minsu"] .chapter-rail .chapter-card::before,
+html[data-skin="minsu"] .chapter-rail .chapter-card::before {
+  content: "";
+  inset: 50% auto auto calc(var(--chapter-pin-overlap) - var(--chapter-pin-width));
+  translate: 0 -50%;
+  width: var(--chapter-pin-width);
+  aspect-ratio: 39 / 26;
+  border-radius: 0;
+  background: url("chapter-pin.png") center / contain no-repeat;
+  opacity: 1;
+}
 html[data-skin="minsu"] .chapter-rail .chapter-card::after { content: none; }
 html[data-skin="minsu"] .chapter-rail .chapter-artwork {
   position: absolute;
@@ -87,7 +92,14 @@ html[data-skin="minsu"] [data-page="chapters"] .back-button svg {
   background-image: url("back-brush.webp");
 }
 
-html[data-skin="minsu"] .tree-node { overflow: visible; border-radius: 0; }
+html[data-skin="minsu"] .tree-node { overflow: visible; border: 0; border-radius: 0; }
+html[data-skin="minsu"] .tree-node img {
+  inset: 2% 1%;
+  width: 98%;
+  height: 96%;
+}
+html[data-skin="minsu"] .tree-node::before { z-index: 3; }
+html[data-skin="minsu"] .tree-node:not(.is-selected)::after { inset: 25% 1% 2%; }
 html[data-skin="minsu"] .tree-node .node-info {
   inset: calc(100% + var(--p) * 4) 6% auto;
   padding: 0;
@@ -125,6 +137,7 @@ html[data-skin="minsu"] .tree-node .node-progress-track { background-color: #493
 html[data-skin="minsu"] .tree-node.is-selected .node-progress-fill { background: #913f2e; }
 html[data-skin="minsu"] .tree-node.is-selected::after {
   content: "当前";
+  z-index: 4;
   inset: calc(var(--p) * 9) calc(var(--p) * 9) auto auto;
   width: 3.65em;
   height: 1.72em;
@@ -137,6 +150,12 @@ html[data-skin="minsu"] .tree-node.is-selected::after {
 
 html[data-skin="minsu"] .game-frame[data-page="settings"] .scene-shade {
   background: url("settings-paper.webp") center / cover no-repeat;
+}
+html.mobile-ui[data-ui-orientation="portrait"][data-skin="minsu"] [data-page="settings"] .scene-shade {
+  --scroll-edge: max(8px, calc(var(--p) * 17));
+  background: url("settings-scroll-left.webp") left center / var(--scroll-edge) 100% no-repeat,
+    url("settings-scroll-right.webp") right center / var(--scroll-edge) 100% no-repeat,
+    url("settings-paper.webp") center / cover no-repeat;
 }
 html[data-skin="minsu"] .settings-layout {
   --settings-fill: #9c4b32;
@@ -210,11 +229,7 @@ html[data-skin="minsu"] .suite-frame {
   --suite-board: #253228;
   --suite-board-light: #776249;
 }
-html[data-skin="minsu"] .suite-hotspot .hotspot-label {
-  top: auto;
-  bottom: 100%;
-  translate: -50% 0;
-}
+html[data-skin="minsu"] .suite-hotspot { --hotspot-marker-radius: calc(var(--p) * 13); }
 
 html[data-skin="minsu"] :is(.result-layout, .gameover-layout) {
   inset: 22% var(--safe) 16% auto;
@@ -240,6 +255,8 @@ html[data-skin="minsu"] .gameover-copy {
 html[data-skin="minsu"] .game-frame[data-page="gameover"] .scene { filter: brightness(.8); }
 html[data-skin="minsu"] .gameover-layout { justify-content: flex-start; }
 html[data-skin="minsu"] .gameover-actions { position: relative; inset: auto; translate: none; margin-top: auto; }
+html[data-skin="minsu"] .result-actions .btn,
+html[data-skin="minsu"] .result-actions .btn.btn-glass::after { background-size: contain; }
 html[data-skin="minsu"] :is(.result-layout h1, .gameover-heading h1) [data-title-skin="minsu"]::after {
   content: "";
   display: inline-block;

@@ -37,10 +37,13 @@ html[data-skin="minsu"] .home-menu button::before {
 
 html[data-skin="minsu"] .home-menu button::after {
   inset: 50% auto auto -.52em;
-  width: min(calc(100% + 1.35em), 6.25em);
-  height: 1.82em;
+  width: min(calc(100% + 1.35em), 8.1em);
+  height: 1.65em;
   translate: 0 -50%;
-  background: url("home-selection.png") center / 100% 100% no-repeat;
+  background: none;
+  border: solid transparent;
+  border-width: 0 1.5em 0 .8em;
+  border-image: url("home-selection.png") 0 62 0 30 fill stretch;
 }
 
 html[data-skin="minsu"] .home-menu:not(:has(button:is(:hover, :focus-visible))) > [data-enter="menu"]:first-child > button::after {

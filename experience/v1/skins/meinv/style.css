@@ -170,13 +170,13 @@ html[data-skin="meinv"] .suite-choice-rule {
 }
 html[data-skin="meinv"] .choice-outline { display: none; }
 html[data-skin="meinv"] .choice-option {
-  background: url("button-rose.webp") center / 100% 100% no-repeat;
+  background: url("option.webp") center / contain no-repeat;
   color: #ffebfa;
   text-shadow: 0 1px 5px #2d133a;
 }
 html[data-skin="meinv"] .choice-option:is(:hover, :focus-visible, .is-chosen) {
-  background: url("button-rose.webp") center / 100% 100% no-repeat;
-  filter: brightness(1.26);
+  background-image: url("option-selected.webp");
+  filter: brightness(1.13);
 }
 html[data-skin="meinv"] .choice-option::before { background: none; }
 html[data-skin="meinv"] #qte-progress { stroke: #ecaad3; }

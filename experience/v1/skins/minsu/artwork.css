@@ -4,8 +4,20 @@ html[data-skin="minsu"] :is(.chapter-background, .chapter-card img, .tree-node i
   object-position: 62% center !important;
 }
 
-html[data-skin="minsu"] .tree-node-cell[data-tree-row="1"] img {
-  filter: brightness(.82) saturate(.82);
+html[data-skin="minsu"] .tree-node img[src$="/chapter-night.webp"] {
+  content: url("chapter-lantern-guide.webp");
+}
+html[data-skin="minsu"] .tree-node img[src$="/chapter-mountain.webp"] {
+  content: url("chapter-mountain-village.webp");
+}
+html[data-skin="minsu"] .tree-node img[src$="/chapter-harbor.webp"] {
+  content: url("chapter-forest-passage.webp");
+}
+html[data-skin="minsu"] :is([data-page="choice"], [data-page="failure"]) .chapter-background {
+  content: url("chapter-lantern-guide.webp");
+}
+html[data-skin="minsu"] :is([data-page="result"], [data-page="gameover"]) .chapter-background {
+  content: url("chapter-mountain-village.webp");
 }
 
 /* The chapter mockup cycles through the guide, inn, village and forest passage. */

@@ -39,6 +39,7 @@ html[data-skin="zh"] .chapter-rail .chapter-card {
   border: 0;
   box-shadow: none;
   isolation: isolate;
+  transform-origin: var(--marker-center) center;
 }
 html[data-skin="zh"] .chapter-rail .chapter-card::before { content: none; }
 html[data-skin="zh"] .chapter-rail .chapter-card::after {
@@ -189,6 +190,23 @@ html[data-skin="zh"] .settings-layout .setting-group .setting-row {
   background: url("settings-row.webp") center / 100% 87% no-repeat;
 }
 html[data-skin="zh"] .settings-layout .range { --settings-track-height: max(2px, calc(var(--p) * 5)); }
+html[data-skin="zh"] .setting-range-control {
+  --settings-cap-width: max(10px, calc(var(--p) * 19));
+  padding-inline: calc(var(--settings-cap-width) - 1px);
+}
+html[data-skin="zh"] .setting-range-control::before,
+html[data-skin="zh"] .setting-range-control::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: var(--settings-cap-width);
+  aspect-ratio: 43 / 54;
+  translate: 0 -50%;
+  background: url("settings-cap.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+html[data-skin="zh"] .setting-range-control::before { left: 0; }
+html[data-skin="zh"] .setting-range-control::after { right: 0; scale: -1 1; }
 html[data-skin="zh"] .settings-layout .select-button {
   color: #f5dcac;
   background: #632b1c82;
@@ -270,6 +288,8 @@ html[data-skin="zh"] .game-frame[data-page="result"] .result-actions {
   justify-content: center;
   gap: calc(var(--p) * 37);
 }
+html[data-skin="zh"] .result-actions .btn,
+html[data-skin="zh"] .result-actions .btn.btn-glass::after { background-size: contain; }
 html[data-skin="zh"] .failure-layout {
   inset: 22% var(--safe) 15%;
   width: auto;
