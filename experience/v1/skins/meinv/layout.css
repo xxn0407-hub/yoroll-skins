@@ -62,10 +62,19 @@ html[data-skin="meinv"] .home-menu .home-item:not(.home-item--gameplay) button::
 
 /* A horizontal scroll track follows the alternating heights of the card path. */
 html[data-skin="meinv"] .game-frame[data-page="chapters"] {
-  --chapter-rise: calc(var(--p) * 184);
-  --chapter-width: calc(var(--p) * 336);
-  --chapter-height: calc(var(--p) * 239);
-  --chapter-gap: calc(var(--p) * 175);
+  --chapter-width: calc(var(--p) * 266);
+  --chapter-height: calc(var(--chapter-width) * 366 / 359);
+  --chapter-rise: calc(var(--chapter-height) * .55);
+  --chapter-gap: clamp(
+    calc(var(--chapter-width) * .6),
+    calc((100cqw - var(--safe) * 2 - var(--chapter-width) * 4) / 3),
+    var(--chapter-width)
+  );
+  --chapter-link-inset: calc(var(--chapter-width) * .1);
+  --chapter-link-width: calc(var(--chapter-gap) - var(--chapter-link-inset) * 2);
+  --chapter-step-width: calc(var(--chapter-link-width) * .28);
+  --chapter-step-height: calc(var(--chapter-step-width) * 97 / 141);
+  --chapter-road-depth: calc(var(--chapter-step-width) * .95);
 }
 html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene-shade {
   background: linear-gradient(0deg, #171431b9, #21193223), url("chapter-haze.webp") center / cover no-repeat,
@@ -76,86 +85,142 @@ html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene-shade {
 html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene { visibility: hidden; }
 html[data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser {
   flex-direction: column-reverse;
-  gap: calc(var(--p) * 68);
-  bottom: calc(var(--p) * 99);
+  gap: calc(var(--p) * 28);
+  inset-block: calc(var(--p) * 126) calc(var(--p) * 94);
 }
 html[data-skin="meinv"] .chapter-browser .chapter-summary { align-items: end; }
 html[data-skin="meinv"] .chapter-browser .chapter-info h2 {
   font-size: max(14px, calc(var(--p) * 29));
   margin-block: 0 calc(var(--p) * 10);
 }
+html[data-skin="meinv"] .chapter-rail {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+}
 html[data-skin="meinv"] .chapter-rail .chapter-strip {
+  width: 100%;
   align-items: flex-start;
   gap: var(--chapter-gap);
-  padding-block: calc(var(--p) * 125) calc(var(--p) * 28);
+  padding-block: max(38px, calc(var(--p) * 63)) calc(var(--p) * 25);
   mask-image: var(--chapter-edge-mask);
 }
 html[data-skin="meinv"] .chapter-rail .chapter-cell { flex-basis: var(--chapter-width); width: var(--chapter-width); }
 html[data-skin="meinv"] .chapter-cell:nth-child(odd) { margin-top: var(--chapter-rise); }
+
+/* The platform follows the slope while each tread keeps its native orientation. */
 html[data-skin="meinv"] .chapter-cell:not(:last-child)::before,
 html[data-skin="meinv"] .chapter-cell:not(:last-child)::after {
-  --path-run: calc(var(--chapter-gap) + var(--chapter-width) * .22);
   content: "";
   position: absolute;
-  top: 49%;
-  left: 89%;
-  width: var(--path-run);
-  width: hypot(var(--path-run), var(--chapter-rise));
-  height: calc(var(--p) * 62);
-  transform-origin: left center;
-  rotate: var(--path-angle, -38deg);
-  rotate: atan2(calc(var(--chapter-rise) * var(--path-direction, -1)), var(--path-run));
+  top: calc(var(--chapter-height) * .56 - var(--chapter-rise) - var(--chapter-road-depth) * .5);
+  left: calc(100% + var(--chapter-link-inset));
+  width: var(--chapter-link-width);
+  height: calc(var(--chapter-rise) + var(--chapter-road-depth));
   z-index: -1;
-  background: url("chapter-platform.webp") center / 100% 100% no-repeat;
   pointer-events: none;
 }
+html[data-skin="meinv"] .chapter-cell:not(:last-child)::before {
+  background: url("chapter-platform.webp") center / cover no-repeat;
+  clip-path: polygon(0 var(--chapter-rise), 100% 0, 100% var(--chapter-road-depth), 0 100%);
+  opacity: .8;
+}
 html[data-skin="meinv"] .chapter-cell:not(:last-child)::after {
-  height: calc(var(--p) * 53);
-  background: url("chapter-pave.webp") left center / 33.33% auto repeat-x;
+  --step-inset: calc((var(--chapter-road-depth) - var(--chapter-step-height)) * .5);
+  --step-start: .815;
+  --step-end: .185;
+  background-image: url("chapter-pave.webp"), url("chapter-pave.webp"), url("chapter-pave.webp");
+  background-size: var(--chapter-step-width) auto;
+  background-position:
+    calc(var(--chapter-link-width) * .185 - var(--chapter-step-width) * .5) calc(var(--step-inset) + var(--chapter-rise) * var(--step-start)),
+    center,
+    calc(var(--chapter-link-width) * .815 - var(--chapter-step-width) * .5) calc(var(--step-inset) + var(--chapter-rise) * var(--step-end));
+  background-repeat: no-repeat;
 }
-html[data-skin="meinv"] .chapter-cell:nth-child(even) {
-  --path-direction: 1;
-  --path-angle: 38deg;
+html[data-skin="meinv"] .chapter-cell:nth-child(even)::before,
+html[data-skin="meinv"] .chapter-cell:nth-child(even)::after {
+  top: calc(var(--chapter-height) * .56 - var(--chapter-road-depth) * .5);
 }
+html[data-skin="meinv"] .chapter-cell:nth-child(even)::before {
+  clip-path: polygon(0 0, 100% var(--chapter-rise), 100% 100%, 0 var(--chapter-road-depth));
+}
+html[data-skin="meinv"] .chapter-cell:nth-child(even)::after {
+  --step-start: .185;
+  --step-end: .815;
+}
+
 html[data-skin="meinv"] .chapter-rail .chapter-card {
   width: var(--chapter-width);
   height: var(--chapter-height);
   overflow: visible;
   border: 0;
+  background: none;
+  box-shadow: none;
 }
-html[data-skin="meinv"] .chapter-card.is-selected { box-shadow: none; }
-html[data-skin="meinv"] .chapter-card.is-selected::before { inset: -5% -2%; pointer-events: none; }
-html[data-skin="meinv"] .chapter-rail .chapter-card img { mask-size: 95% 100%; }
+html[data-skin="meinv"] .chapter-rail .chapter-card:hover { transform: none; }
+html[data-skin="meinv"] .chapter-rail .chapter-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  mask: url("chapter-mask.png") center / contain no-repeat;
+}
+/* Register the inner rim of the frame to the photo mask. */
+html[data-skin="meinv"] .chapter-card::before {
+  inset: auto;
+  top: -4.35%;
+  left: 50%;
+  width: calc(100% * 417 / 365);
+  aspect-ratio: 417 / 422;
+  translate: -50% 0;
+  border-radius: 0;
+  background: url("chapter-frame.webp") center / contain no-repeat;
+}
+html[data-skin="meinv"] .chapter-card:is(:hover, :focus-visible)::before { opacity: .32; }
+html[data-skin="meinv"] .chapter-card.is-selected::before { opacity: .84; }
+html[data-skin="meinv"] .chapter-card::after { content: none; }
 html[data-skin="meinv"] .chapter-card .card-label { display: none; }
 html[data-skin="meinv"] .chapter-index-title {
   left: 4%;
-  bottom: calc(100% + var(--p) * 10);
+  bottom: calc(100% + max(6px, calc(var(--p) * 10)));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .12em .55em;
   width: max-content;
-  max-width: 115%;
+  max-width: calc(var(--chapter-width) + var(--chapter-gap) * .22);
   letter-spacing: .04em;
   text-shadow: 0 1px 6px #1b122d;
 }
 html[data-skin="meinv"] .chapter-index-title::before {
   content: "";
-  position: absolute;
-  bottom: 95%;
-  left: 0;
-  width: 5.65em;
-  height: 1.45em;
+  grid-column: 1 / -1;
+  width: 4.85em;
+  height: 1.15em;
   background: url("chapter-script.webp") left center / contain no-repeat;
   opacity: .75;
 }
 html[data-skin="meinv"] .chapter-index-title::after {
   content: "";
-  align-self: flex-start;
-  flex: none;
-  width: 1em;
+  width: .78em;
   aspect-ratio: 1;
   background: url("chapter-star.webp") center / contain no-repeat;
   opacity: .58;
-  translate: 0 -.38em;
 }
-html[data-skin="meinv"] .chapter-rail-arrow { background: #25203ce0; border-color: #d39ad954; }
+html[data-skin="meinv"] .chapter-rail-arrow { background: #1b1935c7; border-color: #bc9ac254; }
+html[data-skin="meinv"] .chapter-rail-arrow:disabled { visibility: hidden; }
+
+html[data-skin="meinv"] .chapter-actions .btn {
+  border-color: #c1afd05c;
+  background-color: #26223d9c;
+  background-size: 88% auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-skin="meinv"] .chapter-actions .btn-primary { border-color: #e0a4cf8a; }
+html[data-skin="meinv"] .chapter-actions .btn.btn-glass::after { background-size: 88% auto; }
+html[data-skin="meinv"] .chapter-actions .btn:is(:hover, :focus-visible) { border-color: #efcfea; }
 
 /* Compact labels above nodes, colored paths and a working current-location control. */
 html[data-skin="meinv"] .tree-node { overflow: visible; }
@@ -281,8 +346,12 @@ html[data-skin="meinv"] .node-notice[data-notice-kind="character"] strong {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-skin="meinv"] .home-item--gameplay button { animation: meinv-prism-breathe 4.5s ease-in-out infinite; }
-  html[data-skin="meinv"] .chapter-card.is-selected::before { animation: meinv-prism-breathe 4.6s ease-in-out infinite; }
+  html[data-skin="meinv"] .chapter-card.is-selected::before { animation: meinv-chapter-breathe 4.6s ease-in-out infinite; }
   html[data-skin="meinv"] .tree-route.is-active { animation: meinv-prism-breathe 5.1s ease-in-out infinite; }
+}
+@keyframes meinv-chapter-breathe {
+  0%, 100% { opacity: .8; }
+  50% { opacity: .98; }
 }
 @keyframes meinv-prism-breathe {
   0%, 100% { filter: brightness(1) drop-shadow(0 0 3px #ce80c765); }
@@ -296,26 +365,26 @@ html.mobile-ui[data-ui-orientation][data-skin="meinv"] .home-menu .home-item--ga
   padding: 0 14px;
 }
 html.mobile-ui[data-ui-orientation][data-skin="meinv"] .game-frame[data-page="chapters"] {
-  --chapter-rise: calc(var(--mobile-px) * 92);
-  --chapter-width: calc(var(--mobile-px) * 193);
-  --chapter-height: calc(var(--mobile-px) * 121);
-  --chapter-gap: calc(var(--mobile-px) * 52);
+  --chapter-width: min(32cqw, calc(var(--mobile-px) * 163));
+  --chapter-gap: calc(var(--chapter-width) * .58);
 }
 html.mobile-ui[data-ui-orientation][data-skin="meinv"] .chapter-rail .chapter-strip {
-  gap: var(--chapter-gap);
-  padding-block: calc(var(--mobile-px) * 57) 8px;
+  padding-block: 38px 8px;
 }
 html.mobile-ui[data-ui-orientation][data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser {
+  inset-block: calc(var(--mobile-top) + 50px) calc(var(--mobile-bottom) + 42px);
   gap: var(--mobile-space-3);
 }
 html.mobile-ui[data-ui-orientation="landscape"][data-skin="meinv"] .game-frame[data-page="chapters"] {
-  --chapter-height: clamp(44px, calc((100dvh - var(--mobile-top) - var(--mobile-bottom) - 200px) * .57), calc(var(--mobile-px) * 121));
-  --chapter-width: calc(var(--chapter-height) * 193 / 121);
-  --chapter-rise: calc(var(--chapter-height) * .7);
-  --chapter-gap: calc(var(--chapter-height) * .43);
+  --chapter-width: clamp(46px, calc((100dvh - var(--mobile-top) - var(--mobile-bottom) - 204px) * .64), calc(var(--mobile-px) * 151));
+  --chapter-gap: clamp(
+    34px,
+    calc((100cqw - var(--safe) * 2 - var(--chapter-width) * 4) / 3),
+    calc(var(--chapter-width) * 1.37)
+  );
 }
-html.mobile-ui[data-ui-orientation="landscape"][data-skin="meinv"] .chapter-rail .chapter-strip {
-  padding-block-start: 32px;
+html.mobile-ui[data-ui-orientation="landscape"][data-skin="meinv"] .game-frame[data-page="chapters"] .chapter-browser {
+  gap: var(--mobile-space-2);
 }
 html.mobile-ui[data-ui-orientation="portrait"][data-skin="meinv"] .home-item--gameplay {
   position: relative;

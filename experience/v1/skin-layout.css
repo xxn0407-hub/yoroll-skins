@@ -80,6 +80,7 @@ html:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .chapter-ind
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.chapter-artwork { display: contents; }
 
 html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow {
   left: 50%;

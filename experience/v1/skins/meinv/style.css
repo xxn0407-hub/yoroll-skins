@@ -108,19 +108,6 @@ html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene-shade {
 }
 html[data-skin="meinv"] .chapter-info .chapter-desc { color: #ecd5ed; }
 html[data-skin="meinv"] :is(.small-progress span, .node-progress-fill) { background: #f0a1d1; }
-html[data-skin="meinv"] .chapter-card {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-html[data-skin="meinv"] .chapter-card img {
-  mask: url("chapter-mask.png") center / 94% 100% no-repeat;
-}
-html[data-skin="meinv"] .chapter-card.is-selected::before {
-  background: url("chapter-frame.webp") center / 100% 100% no-repeat;
-}
-html[data-skin="meinv"] .chapter-card::after { background: none; }
-html[data-skin="meinv"] .chapter-card .card-label { color: #ffe9f8; text-shadow: 0 1px 5px #130825; }
 
 html[data-skin="meinv"] .game-frame:is(.tree-backdrop, .settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop) .scene-shade {
   background: linear-gradient(180deg, #15132a59, #17122d36 70%, #120f21c4), url("city-haze.webp") center / cover;
