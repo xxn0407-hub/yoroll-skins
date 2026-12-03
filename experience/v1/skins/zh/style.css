@@ -52,7 +52,10 @@ html[data-skin="zh"] .game-frame:is([data-page="home"], [data-page="exit"], [dat
 html[data-skin="zh"] .home-menu button { color: var(--text); }
 html[data-skin="zh"] .home-menu button::after {
   background: url("menu-selection.webp") center / 100% 100% no-repeat;
-  inset-block: calc(var(--p) * -14);
+  inset: 50% auto auto -.55em;
+  width: 6.5em;
+  height: 1.85em;
+  translate: 0 -50%;
 }
 html[data-skin="zh"] .home-menu button::before { background: #e9bd7e; }
 html[data-skin="zh"] .home-menu:not(:has(button:is(:hover, :focus-visible))) > [data-enter="menu"]:first-child > button::after {
@@ -187,7 +190,7 @@ html[data-skin="zh"] .tree-node .node-info {
 }
 html[data-skin="zh"] .tree-node.is-locked :is(.node-number, .node-info strong) { color: #d8c1a3; }
 html[data-skin="zh"] .tree-node .node-lock {
-  background: url("lock.webp") center / contain no-repeat;
+  background: url("lock.webp") center / auto 69% no-repeat;
   border-color: transparent;
 }
 html[data-skin="zh"] .tree-node .node-lock svg { visibility: hidden; }
@@ -301,7 +304,7 @@ html[data-skin="zh"] .game-frame[data-page="gameover"] .scene-shade {
 html[data-skin="zh"] .gameover-title-group::before {
   content: "";
   position: absolute;
-  inset: -49% -13%;
+  inset: -33% -7%;
   background: url("end-plaque.webp") center / 100% 100% no-repeat;
   pointer-events: none;
 }

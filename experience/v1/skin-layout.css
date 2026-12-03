@@ -21,7 +21,7 @@ html:is([data-skin="minsu"], [data-skin="zh"]) .game-frame[data-page="chapters"]
   display: grid;
   grid-template-columns: minmax(0, var(--chapter-sidebar, 28%)) minmax(0, 1fr);
   grid-template-areas: "rail summary";
-  gap: clamp(14px, 5vw, calc(var(--p) * 110));
+  gap: var(--chapter-column-gap, clamp(14px, 5vw, calc(var(--p) * 110)));
 }
 
 html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-browser .chapter-summary {
@@ -41,7 +41,7 @@ html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-strip {
   height: 100%;
   padding: calc(var(--p) * 24) 0 calc(var(--p) * 28) calc(var(--p) * 24);
   flex-direction: column;
-  gap: max(4px, calc(var(--p) * 18));
+  gap: var(--chapter-row-gap, max(4px, calc(var(--p) * 18)));
   overflow: hidden auto;
   mask-image: var(--chapter-edge-mask);
   scroll-snap-type: y proximity;
@@ -56,7 +56,7 @@ html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-cell {
 
 html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-card {
   width: 100%;
-  height: max(42px, calc(var(--p) * 83));
+  height: max(42px, calc(var(--p) * var(--chapter-row-height, 83)));
   aspect-ratio: auto;
 }
 
@@ -73,7 +73,13 @@ html:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .chapter-ind
   letter-spacing: .045em;
   pointer-events: none;
 }
-.chapter-index-title > span { font-variant-numeric: tabular-nums; color: var(--accent); }
+.chapter-index-number { flex: none; font-variant-numeric: tabular-nums; color: var(--accent); }
+.chapter-index-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail-arrow {
   left: 50%;
@@ -116,11 +122,12 @@ html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .suite-direc
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: calc(var(--p) * 12);
-  width: max(134px, calc(var(--p) * 294));
+  gap: .62em;
+  width: max-content;
+  min-width: min(100%, 11.8em);
   max-width: 100%;
-  min-height: max(29px, calc(var(--p) * 49));
-  padding: calc(var(--p) * 8) calc(var(--p) * 19);
+  min-height: 2.55em;
+  padding: .45em .95em;
   background-position: center;
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -129,7 +136,7 @@ html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .suite-direc
 }
 .node-notice span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .node-notice i {
-  height: max(11px, calc(var(--p) * 21));
+  height: 1.12em;
   aspect-ratio: 1;
   background-position: center;
   background-size: contain;
@@ -156,6 +163,9 @@ html.mobile-ui:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .n
   right: var(--mobile-right);
   max-width: 74%;
 }
+
+html.mobile-ui .suite-frame { --scene-prompt-top: calc(var(--mobile-top) + 52px); }
+html.mobile-ui[data-ui-orientation="portrait"] .suite-frame { --scene-prompt-width-limit: 64%; }
 
 html.mobile-ui[data-ui-orientation="portrait"]:is([data-skin="minsu"], [data-skin="zh"]) .game-frame[data-page="chapters"] .chapter-browser {
   inset: calc(var(--mobile-top) + 58px) var(--mobile-right) calc(var(--mobile-bottom) + 46px) var(--mobile-left);

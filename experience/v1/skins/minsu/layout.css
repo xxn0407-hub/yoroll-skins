@@ -5,6 +5,11 @@ html[data-skin="minsu"] .game-frame:is([data-page="home"], [data-page="logout"],
   visibility: hidden;
 }
 
+html[data-skin="minsu"] .game-frame[data-page="chapters"] {
+  --chapter-sidebar: 25%;
+  --chapter-row-height: 73;
+  --chapter-row-gap: max(5px, calc(var(--p) * 15));
+}
 html[data-skin="minsu"] .game-frame[data-page="chapters"] .scene-shade {
   background: linear-gradient(90deg, #071410eb, #10201956 45%, #1017111f 65%),
     linear-gradient(0deg, #091811ed, transparent 57%);
@@ -16,9 +21,9 @@ html[data-skin="minsu"] .chapter-cell::before {
   content: "";
   position: absolute;
   top: 50%;
-  left: calc(var(--p) * -21);
-  translate: 0 -50%;
-  width: max(9px, calc(var(--p) * 19));
+  left: calc(var(--p) * -13);
+  translate: -50% -50%;
+  width: max(9px, calc(var(--p) * 16));
   aspect-ratio: 1;
   background: url("chapter-pin.png") center / contain no-repeat;
   pointer-events: none;
@@ -49,7 +54,7 @@ html[data-skin="minsu"] .chapter-rail .chapter-card.is-selected {
 }
 html[data-skin="minsu"] .chapter-rail .chapter-card.is-selected::after { opacity: .87; }
 html[data-skin="minsu"] .chapter-index-title {
-  inset: 0 calc(var(--p) * 23);
+  inset: 0 max(8px, calc(var(--p) * 18));
   color: #efe1c6;
   text-shadow: 0 2px 4px #130e0b;
 }
@@ -94,11 +99,11 @@ html[data-skin="minsu"] .tree-node.is-selected .node-progress-fill { background:
 html[data-skin="minsu"] .tree-node.is-selected::after {
   content: "当前";
   inset: calc(var(--p) * 9) calc(var(--p) * 9) auto auto;
-  width: calc(var(--p) * 60);
-  height: calc(var(--p) * 23);
+  width: 3.65em;
+  height: 1.72em;
   background: url("current-tag.webp") center / contain no-repeat;
   color: #673e2c;
-  font: 500 max(9px, calc(var(--p) * 13)) / calc(var(--p) * 23) var(--minsu-serif);
+  font: 500 max(9px, calc(var(--p) * 13)) / 1.72 var(--minsu-serif);
   text-align: center;
   opacity: .9;
 }
@@ -122,11 +127,14 @@ html[data-skin="minsu"] .qte-ring::after {
   pointer-events: none;
 }
 html[data-skin="minsu"] .suite-frame:is([data-mode="scene_choice"], [data-mode="sceneclickvideo"], [data-mode="scene_search"]) .suite-play-heading {
-  inset: calc(var(--p) * 104) auto auto var(--safe);
-  width: min(42%, calc(var(--p) * 410));
-  padding: calc(var(--p) * 21) calc(var(--p) * 26);
+  inset: var(--scene-prompt-top, calc(var(--p) * 104)) auto auto var(--safe);
+  width: fit-content;
+  min-width: min(42%, 12em);
+  max-width: min(var(--scene-prompt-width-limit, 42%), 23em);
+  padding: .87em 1.2em;
   background: url("task-paper.webp") center / 100% 100% no-repeat;
   text-align: left;
+  font-size: max(11px, calc(var(--p) * 16));
 }
 html[data-skin="minsu"] .suite-frame[data-mode="videochoiceloop"] .suite-choices { bottom: 15%; }
 html[data-skin="minsu"] .suite-frame[data-mode="videochoiceloop"] .suite-choice-grid {
@@ -168,10 +176,10 @@ html[data-skin="minsu"] :is(.result-layout h1, .gameover-heading h1) [data-title
   content: "";
   display: inline-block;
   vertical-align: middle;
-  width: calc(var(--p) * 22);
-  height: calc(var(--p) * 36);
+  width: .42em;
+  height: .72em;
   background: url("end-seal.webp") center / contain no-repeat;
-  margin-inline-start: calc(var(--p) * 12);
+  margin-inline-start: .23em;
 }
 html[data-skin="minsu"] .gameover-layout :is(.gameover-mark, .gameover-particle-field) { display: none; }
 html[data-skin="minsu"] .result-atmosphere { opacity: .18; }
