@@ -44,7 +44,6 @@ html:is([data-skin="minsu"], [data-skin="zh"]) .chapter-rail .chapter-strip {
   gap: var(--chapter-row-gap, max(4px, calc(var(--p) * 18)));
   overflow: hidden auto;
   mask-image: var(--chapter-edge-mask);
-  scroll-snap-type: y proximity;
   scroll-padding: calc(var(--p) * 24) 0;
   touch-action: pan-y;
 }

@@ -115,12 +115,14 @@ const CHAPTER_PREVIEWS = [
 ];
 let selectedChapter = 0;
 let chapterSwitchId = 0;
-let chapterInfoMotion = null;
+let chapterBackdropMotion = null;
+let chapterCopyMotions = [];
 let chapterControlsCleanup = null;
 let chapterRailMove = null;
 const chapterRailPosition = { x: 0, y: 0 };
 const resetChapterRail = () => { chapterRailPosition.x = chapterRailPosition.y = 0; };
 let ignoreChapterClickUntil = 0;
+let ignoreChapterHoverUntil = 0;
 const activeChapter = () => ({...CHAPTER_PREVIEWS[selectedChapter],number:selectedChapter+1});
 const chapterProgress = () => selectedChapter===0?saveProgress():activeChapter().progress;
 function chapterInfoMarkup(){
@@ -194,53 +196,115 @@ function dropChapterLayer(image){
  for(const animation of [...enterAnimations])if(animation.effect?.target===image){enterAnimations.delete(animation);animation.cancel();}
  image.remove();
 }
+function chapterImage(chapter){
+ const image=new Image();
+ image.alt='';
+ image.decoding='async';
+ image.src=chapter.cover;
+ image.className='chapter-background';
+ image.dataset.chapterIndex=String(chapter.number-1);
+ image.style.objectPosition=chapter.position;
+ return image;
+}
+function keepChapterImage(layer,image){
+ if(image.parentElement!==layer)layer.append(image);
+ image.style.opacity='1';
+ for(const old of layer.querySelectorAll(':scope > img'))if(old!==image)dropChapterLayer(old);
+}
 function settleChapterBackdrop(){
  if(!sceneKey.startsWith('chapter-'))return;
- const chapter=activeChapter();
- let current=scene.querySelector(`img[data-chapter-index="${selectedChapter}"]`);
- if(!current){current=new Image();current.src=chapter.cover;current.alt='';current.className='chapter-background';current.dataset.chapterIndex=String(selectedChapter);current.style.objectPosition=chapter.position;scene.append(current);}
+ const current=scene.querySelector(`img[data-chapter-index="${selectedChapter}"]`)||chapterImage(activeChapter());
  const pose=getComputedStyle(current).transform;
- current.style.opacity='1';
- current.style.transform=pose==='none'?'scale(1.025)':pose;
- for(const image of Array.from(scene.querySelectorAll('img')))if(image!==current)dropChapterLayer(image);
+ current.style.transform=pose&&pose!=='none'?pose:'scale(1.025)';
  for(const animation of [...enterAnimations])if(animation.effect?.target===current){enterAnimations.delete(animation);animation.cancel();}
+ keepChapterImage(scene,current);
  sceneKey=`chapter-${selectedChapter}`;
 }
 function disposeChapterControls(){
  chapterSwitchId++;
- if(chapterInfoMotion){enterAnimations.delete(chapterInfoMotion);chapterInfoMotion.cancel();chapterInfoMotion=null;}
+ chapterBackdropMotion?.animation?.cancel();
+ chapterBackdropMotion=null;
+ stopChapterCopyMotion();
  chapterControlsCleanup?.();chapterControlsCleanup=null;chapterRailMove=null;
  settleChapterBackdrop();
 }
 async function switchChapterBackdrop(chapter,direction,request){
- const image=new Image();image.src=chapter.cover;image.alt='';image.decoding='async';image.className='chapter-background';image.dataset.chapterIndex=String(selectedChapter);image.style.objectPosition=chapter.position;image.style.opacity='0';
+ const image=chapterImage(chapter);
+ const isCurrent=()=>request===chapterSwitchId&&currentPage==='chapters';
  try{await image.decode();}catch{return;}
- if(request!==chapterSwitchId||currentPage!=='chapters')return;
- scene.append(image);sceneKey=`chapter-${selectedChapter}`;
- if(motionPreference.matches){image.style.opacity='1';for(const old of Array.from(scene.querySelectorAll('img')))if(old!==image)dropChapterLayer(old);return;}
- const pose=skinMotion.chapter();
- const fade=animate(image,[{opacity:0},{opacity:1}],{duration:pose.duration,easing:pose.easing},false);
- animate(image,[{transform:`translate3d(${unit(direction*pose.x)}px,${unit(direction*pose.y)}px,0) scale(1.04)`},{transform:'translate3d(0,0,0) scale(1.025)'}],{duration:Math.max(930,pose.duration*2.2),easing:pose.easing},false);
- try{await fade.finished;}catch{return;}
- image.style.opacity='1';enterAnimations.delete(fade);fade.cancel();
- if(request===chapterSwitchId&&currentPage==='chapters')for(const old of Array.from(scene.querySelectorAll('img')))if(old!==image)dropChapterLayer(old);
-}
-async function switchChapterInfo(direction,request){
- const info=$('.chapter-info');if(!info)return;
- const style=getComputedStyle(info);const opening={opacity:style.opacity,transform:style.transform};
- if(chapterInfoMotion){enterAnimations.delete(chapterInfoMotion);chapterInfoMotion.cancel();}
- if(!motionPreference.matches){
-  const pose=skinMotion.chapter();
-  chapterInfoMotion=animate(info,[opening,{opacity:0,transform:`translate3d(${unit(-direction*pose.x*.7)}px,${unit(-direction*pose.y*.7)}px,0)`}],{duration:130,easing:'ease-out'},false);
-  try{await chapterInfoMotion.finished;}catch{return;}
+ if(!isCurrent())return;
+ // Finish the current blend before adding another full-size image.
+ const previous=chapterBackdropMotion;
+ if(previous){
+  previous.animation?.updatePlaybackRate(2);
+  await previous.done;
+  if(!isCurrent())return;
  }
- if(request!==chapterSwitchId||currentPage!=='chapters')return;
- info.innerHTML=chapterInfoMarkup();
- const outgoing=chapterInfoMotion;
+ sceneKey=`chapter-${selectedChapter}`;
+ const feature=$('.chapter-feature');
+ const picture=image.cloneNode();
+ picture.removeAttribute('class');
+ const framed=feature.getClientRects().length>0;
+ const layer=framed?feature:scene;
+ const visual=framed?picture:image;
+ if(framed)keepChapterImage(scene,image);
+ else keepChapterImage(feature,picture);
+ if(motionPreference.matches||getComputedStyle(layer).visibility==='hidden'){
+  keepChapterImage(layer,visual);
+  return;
+ }
+
+ visual.style.opacity='0';
+ layer.append(visual);
+ const transition={animation:null,done:null};
+ transition.done=(async()=>{
+  // Skins can supply a different source through CSS. Decode the actual artwork before revealing it.
+  const content=getComputedStyle(visual).content;
+  if(content.startsWith('url("')&&content.endsWith('")')){
+   const artwork=new Image();
+   artwork.src=content.slice(5,-2);
+   try{await artwork.decode();}catch{dropChapterLayer(visual);return;}
+  }
+  if(!isCurrent()){
+   if(visual.style.opacity==='0')dropChapterLayer(visual);
+   return;
+  }
+  const pose=skinMotion.chapter();
+  const from=framed?'none':`translate3d(${unit(direction*pose.x*.55)}px,${unit(direction*pose.y*.55)}px,0) scale(1.045)`;
+  const to=framed?'none':'scale(1.025)';
+  const fade=animate(visual,[{opacity:0,transform:from},{opacity:1,transform:to}],{duration:Math.min(560,pose.duration*.82),easing:pose.easing},false);
+  transition.animation=fade;
+  if(fade){try{await fade.finished;}catch{return;}}
+  visual.style.transform=to;
+  keepChapterImage(layer,visual);
+  if(fade){enterAnimations.delete(fade);fade.cancel();}
+ })();
+ chapterBackdropMotion=transition;
+ await transition.done;
+ if(chapterBackdropMotion===transition)chapterBackdropMotion=null;
+}
+function stopChapterCopyMotion(){
+ for(const animation of chapterCopyMotions){
+  enterAnimations.delete(animation);
+  animation.cancel();
+ }
+ chapterCopyMotions=[];
+}
+function switchChapterInfo(chapter,direction){
+ const info=$('.chapter-info'),progress=chapterProgress();
+ stopChapterCopyMotion();
+ const heading=info.querySelector('h2'),description=info.querySelector('.chapter-desc');
+ const progressValue=info.querySelector('.chapter-progress-value'),bar=info.querySelector('.small-progress');
+ heading.textContent=`第 ${chapter.number} 章`;
+ description.textContent=chapter.name;
+ progressValue.textContent=`${progress}%`;
+ bar.setAttribute('aria-valuenow',progress);
+ bar.firstElementChild.style.width=`${progress}%`;
+ if(motionPreference.matches)return;
  const pose=skinMotion.chapter();
- chapterInfoMotion=animate(info,skinMotion.frames({x:direction*pose.x,y:direction*pose.y},unit),{duration:Math.min(530,pose.duration*.8),easing:pose.easing});
- if(outgoing){enterAnimations.delete(outgoing);outgoing.cancel();}
- if(chapterInfoMotion)try{await chapterInfoMotion.finished;}catch{}
+ const initial={opacity:.7,transform:`translate3d(${unit(direction*pose.x*.35)}px,${unit(direction*pose.y*.35)}px,0)`};
+ chapterCopyMotions=[heading,description,progressValue].filter(part=>part.getClientRects().length).map(part=>
+  animate(part,[initial,{opacity:1,transform:'none'}],{duration:260,easing:pose.easing}));
 }
 async function selectChapter(index,{focus=false}={}){
  if(currentPage!=='chapters'||index<0||index>=CHAPTER_PREVIEWS.length)return;
@@ -256,7 +320,8 @@ async function selectChapter(index,{focus=false}={}){
  $('#chapter-announcement').textContent=`已选择第 ${chapter.number} 章，${chapter.name}`;
  if(focus)$(`.chapter-card[data-chapter-index="${index}"]`)?.focus({preventScroll:true});
  chapterRailMove?.(0,index);
- await Promise.all([switchChapterInfo(direction,request),switchChapterBackdrop(chapter,direction,request)]);
+ switchChapterInfo(chapter,direction);
+ await switchChapterBackdrop(chapter,direction,request);
  if(request===chapterSwitchId&&currentPage==='chapters')frame.dataset.chapterTransition='ready';
 }
 function bindChapterRail(){
@@ -264,106 +329,182 @@ function bindChapterRail(){
  if(!strip)return;
  const previous=$('.chapter-rail-arrow-left'),next=$('.chapter-rail-arrow-right');
  const controller=new AbortController(),options={signal:controller.signal};
- let vertical=false,drag=null,motionFrame=0,wheelTarget=null;
+ const openingMotions=[];
+ let vertical=false,viewSize=0,limit=0,startInset=0,endInset=0;
+ let drag=null,dragFrame=0,motionFrame=0,target=null,position=0,previousTime=0,decay=64;
  const axis=()=>vertical?'y':'x';
- const offset=()=>vertical?strip.scrollTop:strip.scrollLeft;
- const viewport=()=>vertical?strip.clientHeight:strip.clientWidth;
+ const scrollProperty=()=>vertical?'scrollTop':'scrollLeft';
+ const offset=()=>strip[scrollProperty()];
  const coordinate=event=>vertical?event.clientY:event.clientX;
- const maximum=()=>Math.max(0,(vertical?strip.scrollHeight:strip.scrollWidth)-viewport());
- const clamp=value=>Math.max(0,Math.min(maximum(),value));
- const step=()=>Math.abs(vertical?strip.children[1].offsetTop-strip.children[0].offsetTop:strip.children[1].offsetLeft-strip.children[0].offsetLeft);
+ const cellStart=cell=>vertical?cell.offsetTop:cell.offsetLeft;
+ const clamp=value=>Math.max(0,Math.min(limit,value));
  function update(){
   const current=offset();
   chapterRailPosition[axis()]=current;
-  previous.disabled=current<=1;
-  next.disabled=current>=maximum()-1;
+  const atStart=current<=1,atEnd=current>=limit-1;
+  if(previous.disabled!==atStart)previous.disabled=atStart;
+  if(next.disabled!==atEnd)next.disabled=atEnd;
  }
  function place(value){
-  if(vertical)strip.scrollTop=value;else strip.scrollLeft=value;
-  update();
+  strip[scrollProperty()]=value;
  }
- function stop(){
-  cancelAnimationFrame(motionFrame);motionFrame=0;
+ function finishOpening(){
+  for(const animation of openingMotions){
+   enterAnimations.delete(animation);
+   animation.cancel();
+  }
+  openingMotions.length=0;
+ }
+ function stopMotion(){
+  cancelAnimationFrame(motionFrame);
+  motionFrame=0;
+  target=null;
   strip.classList.remove('is-scrolling');
  }
- function scrollTo(value,duration=440){
-  stop();
-  const from=offset(),to=clamp(value);
-  if(motionPreference.matches||duration===0||Math.abs(to-from)<1){place(to);wheelTarget=null;return;}
-  strip.classList.add('is-scrolling');
-  const start=performance.now();
-  function tick(now){
-   if(!strip.isConnected)return;
-   const t=Math.min(1,(now-start)/duration);
-   place(from+(to-from)*(1-(1-t)**4));
-   if(t<1)motionFrame=requestAnimationFrame(tick);
-   else{motionFrame=0;wheelTarget=null;strip.classList.remove('is-scrolling');}
+ function advance(now){
+  if(!strip.isConnected){stopMotion();return;}
+  const elapsed=Math.min(40,Math.max(0,now-previousTime));
+  previousTime=now;
+  const movement=(target-position)*(1-Math.exp(-elapsed/decay));
+  const speedLimit=elapsed*3.2;
+  position+=Math.max(-speedLimit,Math.min(speedLimit,movement));
+  if(Math.abs(target-position)<.5){
+   place(target);
+   stopMotion();
+   return;
   }
-  motionFrame=requestAnimationFrame(tick);
+  place(position);
+  motionFrame=requestAnimationFrame(advance);
  }
- function reveal(index,duration){
-  const cell=strip.children[index],bounds=cell.getBoundingClientRect(),view=strip.getBoundingClientRect();
-  const inset=vertical?unit(13):unit(18)+frame.clientWidth*.045;
-  const leading=vertical?bounds.top-view.top:bounds.left-view.left;
-  const trailing=vertical?bounds.bottom-view.top:bounds.right-view.left;
-  if(leading<inset)scrollTo(offset()+leading-inset,duration);
-  else if(trailing>viewport()-inset)scrollTo(offset()+trailing-viewport()+inset,duration);
+ function slideTo(value,settlingTime=64){
+  finishOpening();
+  target=clamp(value);
+  if(motionPreference.matches||settlingTime===0){
+   place(target);
+   stopMotion();
+   return;
+  }
+  decay=settlingTime;
+  // New wheel input adjusts the destination while the current motion is still running.
+  if(motionFrame)return;
+  position=offset();
+  if(Math.abs(target-position)<.5){stopMotion();return;}
+  previousTime=performance.now();
+  strip.classList.add('is-scrolling');
+  cancelPendingHover();
+  motionFrame=requestAnimationFrame(advance);
+ }
+ function measure(){
+  const style=getComputedStyle(strip);
+  viewSize=vertical?strip.clientHeight:strip.clientWidth;
+  limit=Math.max(0,(vertical?strip.scrollHeight:strip.scrollWidth)-viewSize);
+  startInset=parseFloat(vertical?style.scrollPaddingTop:style.scrollPaddingLeft)||0;
+  endInset=parseFloat(vertical?style.scrollPaddingBottom:style.scrollPaddingRight)||0;
+  if(target!==null)target=clamp(target);
+  update();
+ }
+ function reveal(index,settlingTime){
+  const cell=strip.children[index];
+  if(!cell)return;
+  const from=target??offset();
+  const first=cellStart(cell)-startInset;
+  const last=cellStart(cell)+(vertical?cell.offsetHeight:cell.offsetWidth);
+  if(from>first)slideTo(first,settlingTime);
+  else if(last+endInset>viewSize+from)slideTo(last+endInset-viewSize,settlingTime);
  }
  chapterRailMove=(direction,index)=>{
-  if(index===undefined)scrollTo(offset()+direction*step()*3);
-  else reveal(index);
+  finishOpening();
+  if(index!==undefined){reveal(index);return;}
+  const step=Math.abs(cellStart(strip.children[1])-cellStart(strip.children[0]));
+  slideTo((target??offset())+direction*step*3,82);
  };
+ function clearDrag(){
+  const finished=drag;
+  drag=null;
+  cancelAnimationFrame(dragFrame);
+  dragFrame=0;
+  strip.classList.remove('is-dragging');
+  if(finished&&strip.hasPointerCapture(finished.id))strip.releasePointerCapture(finished.id);
+  return finished;
+ }
  function syncAxis(){
-  const newVertical=getComputedStyle(strip).getPropertyValue('--chapter-axis').trim()==='y';
-  if(newVertical!==vertical){stop();wheelTarget=null;vertical=newVertical;}
-  place(clamp(chapterRailPosition[axis()]));
+  const saved={...chapterRailPosition};
+  stopMotion();
+  clearDrag();
+  vertical=getComputedStyle(strip).getPropertyValue('--chapter-axis').trim()==='y';
+  strip.dataset.axis=axis();
+  measure();
+  place(clamp(saved[axis()]));
   reveal(selectedChapter,0);
   previous.setAttribute('aria-label',vertical?'向上滚动章节':'向左滚动章节');
   next.setAttribute('aria-label',vertical?'向下滚动章节':'向右滚动章节');
-  strip.dataset.axis=axis();
+  update();
  }
  syncAxis();
+ if(!galleryPreview&&!motionPreference.matches){
+  const first=offset(),last=first+viewSize;
+  [...strip.children].filter(cell=>cellStart(cell)<last&&cellStart(cell)+(vertical?cell.offsetHeight:cell.offsetWidth)>first)
+   .forEach((cell,index)=>openingMotions.push(enterThemed(cell,'chapter-card',index,{delay:300,step:45,duration:650})));
+ }
  document.addEventListener('yoroll:skin-change',syncAxis,options);
- const resize=new ResizeObserver(update);
+ const resize=new ResizeObserver(measure);
  resize.observe(strip);
  strip.addEventListener('scroll',update,{...options,passive:true});
  strip.addEventListener('dragstart',event=>event.preventDefault(),options);
  strip.addEventListener('wheel',event=>{
-  if(event.shiftKey||event.ctrlKey||event.metaKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  if(event.ctrlKey||event.metaKey||drag?.moved||!limit)return;
+  const mode=event.deltaMode;
+  const {deltaX,deltaY}=event;
+  const delta=Math.abs(deltaX)>Math.abs(deltaY)?deltaX:deltaY;
+  if(!delta)return;
   event.preventDefault();
-  const factor=event.deltaMode===1?16:event.deltaMode===2?viewport():1;
-  wheelTarget=clamp((wheelTarget??offset())+event.deltaY*factor*.95);
-  scrollTo(wheelTarget,330);
+  ignoreChapterHoverUntil=performance.now()+180;
+  const factor=mode===1?16:mode===2?viewSize:1;
+  const reversing=motionFrame&&delta*(target-position)<0;
+  slideTo((reversing?position:target??offset())+delta*factor,54);
  },{...options,passive:false});
  strip.addEventListener('pointerdown',event=>{
-  if(event.button!==0||event.pointerType!=='mouse')return;
-  stop();wheelTarget=null;
+  if(event.button!==0||!event.isPrimary)return;
+  finishOpening();
+  stopMotion();
+  ignoreChapterClickUntil=0;
+  if(event.pointerType!=='mouse'||!limit)return;
   const start=coordinate(event);
   drag={id:event.pointerId,start,startOffset:offset(),last:start,lastTime:event.timeStamp,velocity:0,moved:false};
  },options);
- strip.addEventListener('pointermove',event=>{
-  if(!drag||event.pointerId!==drag.id)return;
-  const position=coordinate(event),distance=position-drag.start;
+ window.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id||!(event.buttons&1))return;
+  const pointer=coordinate(event),distance=pointer-drag.start;
   if(!drag.moved&&Math.abs(distance)>6){drag.moved=true;strip.classList.add('is-dragging');strip.setPointerCapture(event.pointerId);}
+  const elapsed=Math.max(1,event.timeStamp-drag.lastTime);
+  const velocity=Math.max(-2.2,Math.min(2.2,(drag.last-pointer)/elapsed));
+  drag.velocity+=(velocity-drag.velocity)*(1-Math.exp(-elapsed/30));
+  drag.last=pointer;
+  drag.lastTime=event.timeStamp;
   if(!drag.moved)return;
   event.preventDefault();
-  const elapsed=Math.max(1,event.timeStamp-drag.lastTime);
-  drag.velocity=Math.max(-2,Math.min(2,(drag.last-position)/elapsed));
-  drag.last=position;drag.lastTime=event.timeStamp;
-  place(clamp(drag.startOffset-distance));
+  if(!dragFrame)dragFrame=requestAnimationFrame(()=>{
+   dragFrame=0;
+   place(clamp(drag.startOffset+drag.start-drag.last));
+  });
  },options);
  function endDrag(event){
   if(!drag||event.pointerId!==undefined&&event.pointerId!==drag.id)return;
-  const finished=drag;drag=null;strip.classList.remove('is-dragging');
-  if(strip.hasPointerCapture(finished.id))strip.releasePointerCapture(finished.id);
+  const finished=clearDrag();
   if(!finished.moved)return;
-  ignoreChapterClickUntil=performance.now()+100;
-  const velocity=event.timeStamp-finished.lastTime>100?0:finished.velocity;
-  const snap=step();
-  if(snap)scrollTo(Math.round(clamp(offset()+velocity*180)/snap)*snap,520);
+  ignoreChapterClickUntil=performance.now()+120;
+  ignoreChapterHoverUntil=performance.now()+180;
+  const atRelease=clamp(finished.startOffset+finished.start-finished.last);
+  place(atRelease);
+  if(!motionPreference.matches&&event.type==='pointerup'&&event.timeStamp-finished.lastTime<90&&Math.abs(finished.velocity)>.035){
+   slideTo(atRelease+finished.velocity*118,118);
+  }
  }
- strip.addEventListener('pointerup',endDrag,options);strip.addEventListener('pointercancel',endDrag,options);window.addEventListener('blur',endDrag,options);
- chapterControlsCleanup=()=>{stop();controller.abort();resize.disconnect();strip.classList.remove('is-dragging');};
+ window.addEventListener('pointerup',endDrag,options);
+ window.addEventListener('pointercancel',endDrag,options);
+ strip.addEventListener('lostpointercapture',endDrag,options);
+ window.addEventListener('blur',endDrag,options);
+ chapterControlsCleanup=()=>{stopMotion();clearDrag();finishOpening();update();controller.abort();resize.disconnect();};
 }
 const storyTree = window.YorollStoryTree;
 const storyStates = new Map();
@@ -732,7 +873,7 @@ function enterPage(){
  });
  $$('[data-enter="heading"]').forEach(el=>enter(el,{x:unit(-18),y:0,delay:30,duration:560}));
  $$('[data-enter="meta"]').forEach(el=>enter(el,{x:unit(18),y:0,delay:90,duration:580}));
- const groups={ 'chapter-copy':[140,65], 'chapter-card':[300,45], action:[310,65], section:[140,60], setting:[160,42], save:[170,65], affinity:[170,55], profile:[150,55], pause:[100,50], 'choice-title':[130,70],choice:[270,65], 'choice-time':[200,40], 'result-copy':[310,60], 'result-action':[440,85] };
+ const groups={ 'chapter-copy':[140,65], action:[310,65], section:[140,60], setting:[160,42], save:[170,65], affinity:[170,55], profile:[150,55], pause:[100,50], 'choice-title':[130,70],choice:[270,65], 'choice-time':[200,40], 'result-copy':[310,60], 'result-action':[440,85] };
  for(const [name,[delay,step]] of Object.entries(groups))$$(`[data-enter="${name}"]`).filter(el=>el.getClientRects().length).forEach((el,i)=>enterThemed(el,name,i,{delay,step,duration:650}));
  $$('[data-enter="tree-line"]').forEach(el=>enter(el,{y:0,delay:140,duration:550}));
  $$('[data-enter="tree-connection"]').forEach(el=>animate(el,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:650,delay:180+Math.min(2,Number(el.dataset.treeDepth))*80,easing:'cubic-bezier(.22,.68,.25,1)'}));
@@ -1284,7 +1425,7 @@ document.addEventListener('pointerover',event=>{
  const control=soundControl(event.target);
  if(!control||control.disabled||control.getAttribute('aria-disabled')==='true'||event.buttons||control.contains(event.relatedTarget)||$('.chapter-strip.is-dragging,.tree-viewport.is-dragging'))return;
  if(control.closest('#screen')&&frame.dataset.entryState!=='ready')return;
- if(control.closest('.chapter-strip')&&performance.now()<ignoreChapterClickUntil)return;
+ if(control.closest('.chapter-strip')&&(performance.now()<ignoreChapterHoverUntil||$('.chapter-strip.is-scrolling')))return;
  if(control.closest('.tree-viewport')&&(performance.now()<ignoreStoryHoverUntil||frame.dataset.treePanState!=='ready'))return;
  const locked=control.matches('.tree-node-cell.is-locked');
  hoveredSoundControl=control;

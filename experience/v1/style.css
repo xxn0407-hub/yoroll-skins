@@ -17,7 +17,10 @@
 /* Interactive chapter rail and independent scene transitions. */
 .scene>img.chapter-background{position:absolute;inset:0;will-change:opacity,transform}
 .chapter-info{will-change:opacity,transform}.small-progress span{transition:width .45s var(--ease)}
-.chapter-strip{cursor:grab;touch-action:pan-x}.chapter-strip.is-dragging,.chapter-strip.is-dragging *{cursor:grabbing!important;user-select:none}.chapter-strip.is-dragging,.chapter-strip.is-scrolling{scroll-snap-type:none}
+.chapter-strip{cursor:grab;touch-action:pan-x;scroll-snap-type:none;overscroll-behavior:none}
+.chapter-strip.is-dragging,.chapter-strip.is-dragging *{cursor:grabbing!important;user-select:none}
+.chapter-strip:is(.is-dragging,.is-scrolling) .chapter-card:hover,
+.chapter-strip:is(.is-dragging,.is-scrolling) .chapter-card:hover img{transform:none}
 .chapter-card{display:block;border-color:rgba(201,217,211,.24);transition:transform .45s var(--ease),border-color .25s,box-shadow .4s}.chapter-card img{opacity:.65;pointer-events:none}.chapter-card .card-label{z-index:2;pointer-events:none}.chapter-card.is-selected img{opacity:.98}.chapter-card:active{transform:translateY(calc(var(--p)*-2)) scale(.985)}
 .chapter-rail-arrow{position:absolute;z-index:3;top:81.5%;translate:0 -50%;width:calc(var(--p)*40);height:calc(var(--p)*40);display:grid;place-items:center;border:1px solid rgba(214,229,219,.24);border-radius:50%;background:rgba(10,17,20,.5);backdrop-filter:blur(10px);font-size:calc(var(--p)*22);color:#dce4d7;transition:background .2s,border-color .2s,opacity .2s}.chapter-rail-arrow:hover{background:rgba(194,216,200,.14);border-color:rgba(221,238,217,.6)}.chapter-rail-arrow-left{left:1.2%}.chapter-rail-arrow-right{right:1.2%}.chapter-rail-arrow-right svg{rotate:180deg}.chapter-rail-arrow:disabled{opacity:.18;cursor:default}
 .chapter-browse-meta{display:flex;gap:calc(var(--p)*24);align-items:center}.chapter-browse-meta>span:last-child{color:#718379;font-size:calc(var(--p)*13)}

@@ -120,9 +120,11 @@ html[data-skin="zh"] .chapter-feature::after {
 }
 html[data-skin="zh"] .chapter-feature img {
   content: url("court.webp");
+  position: absolute;
+  inset: var(--chapter-frame-edge);
   display: block;
-  width: 100%;
-  height: 100%;
+  width: calc(100% - var(--chapter-frame-edge) * 2);
+  height: calc(100% - var(--chapter-frame-edge) * 2);
   object-fit: cover;
   object-position: 64% center !important;
 }
