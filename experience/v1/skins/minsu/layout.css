@@ -36,20 +36,28 @@ html[data-skin="minsu"] .chapter-card {
   background: #101912 var(--chapter-material) center / 100% 100% no-repeat;
   isolation: isolate;
 }
-html[data-skin="minsu"] .chapter-rail .chapter-card::before { content: none; }
+html[data-skin="minsu"] .chapter-rail .chapter-card::before,
+html[data-skin="minsu"] .chapter-rail .chapter-card::after { content: none; }
+html[data-skin="minsu"] .chapter-rail .chapter-artwork {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  --chapter-image-fade: linear-gradient(90deg, transparent 30%, #000 57%, #000 94%, transparent 99%);
+  -webkit-mask-image: var(--chapter-image-fade);
+  /* The supplied overlay defines the photograph's opening in the ink texture. */
+  mask-image: linear-gradient(180deg, transparent 5%, #000 13%, #000 87%, transparent 95%),
+    var(--chapter-image-fade), var(--chapter-overlay);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect, subtract;
+}
 html[data-skin="minsu"] .chapter-rail .chapter-card img {
   position: absolute;
   inset: 0 0 0 auto;
   width: 71%;
   height: 100%;
   opacity: .92;
-}
-html[data-skin="minsu"] .chapter-rail .chapter-card::after {
-  z-index: 1;
-  inset: 0;
-  height: auto;
-  background: var(--chapter-overlay) center / 100% 100% no-repeat;
-  border-radius: inherit;
 }
 html[data-skin="minsu"] .chapter-rail .chapter-card.is-selected {
   --chapter-material: url("chapter-selected.webp");
@@ -258,7 +266,7 @@ html[data-skin="minsu"] .modal .modal-actions [data-action="modal-cancel"] {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-skin="minsu"] .qte-ring::after { animation: minsu-ink-pulse 2.4s ease-out infinite; }
-  html[data-skin="minsu"] .chapter-card.is-selected::after { animation: minsu-ink-depth 4.4s ease-in-out infinite; }
+  html[data-skin="minsu"] .chapter-card.is-selected .chapter-artwork { animation: minsu-ink-depth 4.4s ease-in-out infinite; }
 }
 @keyframes minsu-ink-pulse {
   from { scale: .8; opacity: .45; }
