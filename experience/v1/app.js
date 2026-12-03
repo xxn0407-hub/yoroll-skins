@@ -553,20 +553,49 @@ function largeCardDustMarkup(className='node-dust save-dust'){
 function treeView(){
  const chapter=activeChapter(),state=currentStoryState(),{graph}=state;
  const {layout}=graph;
- const exploration=Math.round(100*graph.nodes.filter(node=>!node.locked).length/graph.nodes.length);
+ const skin=document.documentElement.dataset.skin;
+ const found=graph.nodes.filter(storyTree.canPlay).length;
+ const exploration=Math.round(100*found/graph.nodes.length);
+ const outgoing=new Map(graph.nodes.map(node=>[node.id,0]));
+ const byId=new Map(graph.nodes.map(node=>[node.id,node]));
  const root=graph.nodes.find(node=>!graph.edges.some(edge=>edge[1]===node.id));
- const edges=graph.edges.map(([from,to])=>{
-  const active=state.path.some((id,index)=>id===from&&state.path[index+1]===to);
-  const a=graph.nodes.find(node=>node.id===from),b=graph.nodes.find(node=>node.id===to);
-  const d=storyTree.linkPath(a,b),key=`${from}-${to}`;
-  return `<path class="tree-link" d="${d}" pathLength="1" data-enter="tree-connection" data-tree-depth="${b.column}"/><path class="tree-route ${active?'is-active':''}" d="${d}" pathLength="1" data-tree-route="${key}"/>`;
- }).join('');
+ const artwork=storyTree.artworkSize(skin);
+ const definitions=[],links=[];
+ for(const [from,to] of graph.edges){
+  outgoing.set(from,outgoing.get(from)+1);
+  const id=`tree-wire-${from}-${to}`;
+  const target=byId.get(to);
+  const active=state.path.some((node,index)=>node===from&&state.path[index+1]===to);
+  definitions.push(`<path id="${id}" data-tree-from="${from}" data-tree-to="${to}" pathLength="1" d="${storyTree.linkPath(byId.get(from),target,skin)}"/>`);
+  links.push(`<g class="tree-guide" data-enter="tree-connection" data-tree-depth="${target.column}"><use class="tree-link" href="#${id}"/><use class="tree-wire-center" href="#${id}"/></g><g class="tree-route ${active?'is-active':''}" data-tree-route="${from}-${to}"><use class="tree-route-light" href="#${id}"/><use class="tree-wire-center" href="#${id}"/></g>`);
+ }
  const nodes=graph.nodes.map(node=>{
   const active=node.id===state.node,onRoute=state.path.includes(node.id);
-  return `<div class="tree-node-cell ${node.locked?'is-locked':''}" style="--node-x:${node.x};--node-y:${node.y}" data-enter="node" data-tree-depth="${node.column}" data-tree-row="${node.row}"><button class="tree-node ${active?'is-selected':''} ${onRoute?'is-route':''} ${node.locked?'is-locked':'is-explored'}" data-story-node="${node.id}" aria-pressed="${active}" aria-disabled="${node.locked}" ${node.locked?'disabled':''} tabindex="${active&&!node.locked?0:-1}" aria-label="片段 ${node.id}，${node.name}，${node.locked?'未探索，已锁定':`游玩进度 ${node.progress}%，已探索，点击从此处开始`}"><img src="${node.cover}" alt="" draggable="false">${node.locked?`<span class="node-lock" aria-hidden="true">${icon('lock')}</span>`:''}<div class="node-info"><span class="node-number" aria-hidden="true">${node.id}</span><strong>${node.name}</strong>${storyProgressMarkup(node)}</div></button>${node.locked?'':storyDustMarkup()}</div>`;
+  const outgoingCount=outgoing.get(node.id);
+  const type=outgoingCount>1?'milestone':!outgoingCount?(node.route.includes('支线')?'special-ending':'ending'):'';
+  const mark=node.locked?`<span class="node-lock">${icon('lock')}</span>`:
+   `<span class="tree-node-open" data-complete="${node.progress===100}"></span><span class="tree-node-current">当前</span>${type?`<span class="tree-node-type" data-node-type="${type}"></span>`:''}`;
+  return `<div class="tree-node-cell ${node.locked?'is-locked':''}" style="--node-x:${node.x};--node-y:${node.y}" data-enter="node" data-tree-depth="${node.column}" data-tree-row="${node.row}"><button class="tree-node ${active?'is-selected':''} ${onRoute?'is-route':''} ${node.locked?'is-locked':'is-explored'}" data-story-node="${node.id}" aria-pressed="${active}" aria-disabled="${node.locked}" ${node.locked?'disabled':''} tabindex="${active&&!node.locked?0:-1}" aria-label="片段 ${node.id}，${node.name}，${node.locked?'未探索，已锁定':`游玩进度 ${node.progress}%，已探索，点击从此处开始`}"><span class="tree-node-art" aria-hidden="true"><span class="tree-node-halo"></span><span class="tree-node-picture"><img src="${node.cover}" alt="" draggable="false"></span>${mark}</span><span class="node-info"><span class="node-number" aria-hidden="true">${node.id}</span><strong>${node.name}</strong>${storyProgressMarkup(node)}</span></button>${node.locked?'':storyDustMarkup()}</div>`;
  }).join('');
- return `${pageHeading('剧情树','chapters')}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height}"><svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true"><path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x}"/>${edges}</svg><div class="tree-root" style="--root-x:${root.x-18};--root-y:${root.y+layout.nodeHeight/2-5}" data-enter="tree-line"></div>${nodes}</div></div></div></div><div class="tree-tools" data-enter="footer"><div class="tree-exploration"><span>探索度</span><strong>${exploration}%</strong><span class="small-progress" role="progressbar" aria-label="探索度" aria-valuenow="${exploration}" aria-valuemin="0" aria-valuemax="100"><span style="width:${exploration}%"></span></span></div>${button('当前位置','tree-recenter','btn-small')}</div>${footer(`<div class="tree-legend"><span>${icon('lock')} 未探索</span><span><i class="legend-route"></i> 当前路线</span><span class="tree-browse-tip">拖动浏览 · Shift＋滚轮横移</span></div>`,'<span><span class="keycap">↑ ↓ ← →</span> 选择片段</span><span><span class="keycap">Enter</span> 从此处开始</span><span><span class="keycap">Esc</span> 返回</span>')}<div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
+ const header=`<div class="back-heading tree-heading" data-enter="heading"><button class="icon-button back-button" data-route="chapters" aria-label="返回章节选择">${icon('back-filled')}<span class="tree-back-label" aria-hidden="true">返回</span></button><h1>剧情树</h1></div><ul class="tree-types" aria-label="节点类型" data-enter="meta"><li data-node-type="ending">章节结束</li><li data-node-type="milestone">重要节点</li><li data-node-type="special-ending">特殊结局</li></ul>`;
+ const inkTerminal=(id,active)=>`<marker id="${id}" viewBox="0 0 15 11" refX="7.5" refY="5.5" markerWidth="12" markerHeight="8.8" markerUnits="userSpaceOnUse"><image ${active?'class="tree-ink-active"':''} href="skins/minsu/tree-terminal.webp" width="15" height="11"/></marker>`;
+ const marks=`<marker id="tree-junction" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.8" fill="#111619" stroke="#d6c7ab" stroke-width="1.25"/></marker>${inkTerminal('tree-ink-terminal',false)}${inkTerminal('tree-ink-terminal-active',true)}`;
+ return `${header}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支" aria-describedby="tree-controls-desc"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height};--tree-art-width:${artwork.width};--tree-art-height:${artwork.height}"><svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true"><defs>${marks}${definitions.join('')}</defs><path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x+(layout.nodeWidth-artwork.width)/2}"/>${links.join('')}</svg>${nodes}</div></div></div></div><div class="tree-tools" data-enter="footer"><div class="tree-exploration"><span>探索度</span><strong>${exploration}%</strong><span class="small-progress" role="progressbar" aria-label="探索度" aria-valuenow="${exploration}" aria-valuemin="0" aria-valuemax="100"><span style="width:${exploration}%"></span></span></div>${button('当前位置','tree-recenter','btn-small')}</div><p class="sr-only" id="tree-controls-desc">拖动浏览，方向键选择已探索片段，按回车从选中片段继续，按 Esc 返回。</p><div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
 }
+
+function syncStoryTreeSkin(board,graph){
+ const skin=document.documentElement.dataset.skin,{width,height}=storyTree.artworkSize(skin);
+ board.style.setProperty('--tree-art-width',width);
+ board.style.setProperty('--tree-art-height',height);
+ const byId=new Map(graph.nodes.map(node=>[node.id,node]));
+ for(const path of board.querySelectorAll('[data-tree-from]')){
+  path.setAttribute('d',storyTree.linkPath(byId.get(path.dataset.treeFrom),byId.get(path.dataset.treeTo),skin));
+ }
+ const root=graph.nodes.find(node=>!graph.edges.some(edge=>edge[1]===node.id));
+ const y=root.y+graph.layout.nodeHeight/2;
+ board.querySelector('.tree-origin-line').setAttribute('d',`M ${root.x-13} ${y} H ${root.x+(graph.layout.nodeWidth-width)/2}`);
+}
+
 function disposeStoryScroll(){
  treeScrollCleanup?.();treeScrollCleanup=null;treeRevealNode=null;treeViewportMove=null;treeStopPan=null;
 }
@@ -665,9 +694,10 @@ function bindStoryScroll(){
   const node=graph.nodes.find(item=>item.id===id);
   const card=nodes.get(id);
   if(!node||!card)return offset;
-  const label=card.querySelector('.node-info');
-  const size={width:card.offsetWidth/scale,height:Math.max(card.offsetHeight,label.offsetTop+label.offsetHeight)/scale};
-  const point=storyTree.revealPosition(graph,node,
+  const label=card.querySelector('.node-info'),top=Math.min(0,label.offsetTop);
+  const bottom=Math.max(card.offsetHeight,label.offsetTop+label.offsetHeight);
+  const size={width:card.offsetWidth/scale,height:(bottom-top)/scale};
+  const point=storyTree.revealPosition(graph,{...node,y:node.y+top/scale},
    {width:viewSize.width/scale,height:viewSize.height/scale},
    {x:offset.x/scale,y:offset.y/scale},{center,margin,size});
   return clamp({x:point.x*scale,y:point.y*scale});
@@ -692,11 +722,13 @@ function bindStoryScroll(){
  // Restore the chapter's saved view once. Resizing then preserves that graph position.
  const restored={x:state.scroll,y:state.scrollY};
  measure();
- const y=restored.y===null?positionForNode(state.node,{x:0,y:0},{center:true}).y:restored.y*scale;
- place(clamp({x:restored.x*scale,y}));
+ const initial=restored.y===null?positionForNode(state.node,{x:0,y:0},{center:true}):
+  {x:restored.x*scale,y:restored.y*scale};
+ place(clamp(initial));
  update();
  frame.dataset.treePanState='ready';
  viewport.addEventListener('scroll',update,{...options,passive:true});
+ document.addEventListener('yoroll:skin-change',()=>syncStoryTreeSkin(board,graph),options);
  viewport.addEventListener('dragstart',event=>event.preventDefault(),options);
  // The graph controls focus and reveal together. Native pointer focus can pan a clipped card.
  viewport.addEventListener('mousedown',event=>{
@@ -1002,7 +1034,6 @@ function enterPage(){
  $$('[data-enter="meta"]').forEach(el=>enter(el,{x:unit(18),y:0,delay:90,duration:580}));
  const groups={ 'chapter-copy':[140,65], action:[310,65], section:[140,60], setting:[160,42], save:[170,65], affinity:[170,55], profile:[150,55], pause:[100,50], 'choice-title':[130,70],choice:[270,65], 'choice-time':[200,40], 'result-copy':[310,60], 'result-action':[440,85] };
  for(const [name,[delay,step]] of Object.entries(groups))$$(`[data-enter="${name}"]`).filter(el=>el.getClientRects().length).forEach((el,i)=>enterThemed(el,name,i,{delay,step,duration:650}));
- $$('[data-enter="tree-line"]').forEach(el=>enter(el,{y:0,delay:140,duration:550}));
  $$('[data-enter="tree-connection"]').forEach(el=>animate(el,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:650,delay:180+Math.min(2,Number(el.dataset.treeDepth))*80,easing:'cubic-bezier(.22,.68,.25,1)'}));
  $$('.tree-route.is-active').forEach(el=>animate(el,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:680,delay:250,easing:'cubic-bezier(.22,.68,.25,1)'}));
  $$('[data-enter="node"]').forEach(el=>enterThemed(el,'node',0,{y:20,scale:.99,delay:180+Math.min(2,Number(el.dataset.treeDepth))*85+Math.min(2,Number(el.dataset.treeRow))*20,duration:680}));

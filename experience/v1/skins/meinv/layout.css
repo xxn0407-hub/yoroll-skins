@@ -230,52 +230,6 @@ html[data-skin="meinv"] .chapter-actions .btn-primary { border-color: #e0a4cf8a;
 html[data-skin="meinv"] .chapter-actions .btn.btn-glass::after { background-size: 88% auto; }
 html[data-skin="meinv"] .chapter-actions .btn:is(:hover, :focus-visible) { border-color: #efcfea; }
 
-/* Compact labels above nodes, colored paths and a working current-location control. */
-html[data-skin="meinv"] .tree-node { overflow: visible; }
-html[data-skin="meinv"] .tree-node img { border-radius: inherit; }
-html[data-skin="meinv"] .tree-node .node-info {
-  inset: auto 0 calc(100% + var(--p) * 8);
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  padding: 0;
-  gap: calc(var(--p) * 8);
-}
-html[data-skin="meinv"] .tree-node .node-number {
-  min-width: 2.15em;
-  padding: .16em .42em;
-  background: url("tree-tab.webp") center / 100% 100% no-repeat;
-  color: #efe2ff;
-  text-align: center;
-}
-html[data-skin="meinv"] .tree-node .node-info strong { flex: 1; min-width: 0; }
-html[data-skin="meinv"] .tree-node .node-progress { width: auto; flex: 0 0 calc(var(--p) * 39); }
-html[data-skin="meinv"] .tree-node .node-progress-fill { background: #ec96d8; }
-html[data-skin="meinv"] .tree-link { stroke: #7b91d293; }
-html[data-skin="meinv"] .tree-route { stroke: #72c3fc; filter: drop-shadow(0 0 3px #58aeebaa); }
-html[data-skin="meinv"] .tree-tools {
-  position: absolute;
-  inset: auto var(--safe) calc(var(--p) * 46);
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  pointer-events: none;
-}
-html[data-skin="meinv"] .tree-tools button { pointer-events: auto; }
-html[data-skin="meinv"] .tree-exploration {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  gap: .3em .7em;
-  font-size: max(11px, calc(var(--p) * 17));
-  color: #dfc8ea;
-}
-html[data-skin="meinv"] .tree-exploration strong { color: #fff1fc; font-variant-numeric: tabular-nums; }
-html[data-skin="meinv"] .tree-exploration .small-progress { grid-column: 1 / -1; margin: 0; }
-html[data-skin="meinv"] [data-page="tree"] .page-footer { display: none; }
-
 html[data-skin="meinv"] [data-page="settings"] .screen::before {
   content: "";
   position: absolute;

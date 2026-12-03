@@ -92,62 +92,6 @@ html[data-skin="minsu"] [data-page="chapters"] .back-button svg {
   background-image: url("back-brush.webp");
 }
 
-html[data-skin="minsu"] .tree-node { overflow: visible; border: 0; border-radius: 0; }
-html[data-skin="minsu"] .tree-node img {
-  inset: 2% 1%;
-  width: 98%;
-  height: 96%;
-}
-html[data-skin="minsu"] .tree-node::before { z-index: 3; }
-html[data-skin="minsu"] .tree-node:not(.is-selected)::after { inset: 25% 1% 2%; }
-html[data-skin="minsu"] .tree-node .node-info {
-  inset: calc(100% + var(--p) * 4) 6% auto;
-  padding: 0;
-  row-gap: calc(var(--p) * 3);
-  align-items: center;
-  color: #3d2d1c;
-}
-html[data-skin="minsu"] .tree-node .node-info strong {
-  z-index: 1;
-  margin: 0;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0 .65em;
-  line-height: 1.55;
-  color: #352719;
-  text-shadow: none;
-}
-html[data-skin="minsu"] .tree-node .node-info strong::before {
-  inset: 0;
-  border-inline: .65em solid transparent;
-  border-image: url("tree-name.png") 0 20 fill stretch;
-  background: none;
-}
-html[data-skin="minsu"] .tree-node.is-selected .node-info strong::before {
-  border-image-source: url("tree-name-selected.png");
-  background: none;
-}
-html[data-skin="minsu"] .tree-node.is-locked .node-info strong::before { content: none; }
-html[data-skin="minsu"] .tree-node .node-number { font-size: max(10px, calc(var(--p) * 19)); }
-html[data-skin="minsu"] .tree-node.is-locked .node-info strong { color: #463325; text-shadow: 0 0 3px #fde6ba80; }
-html[data-skin="minsu"] .tree-node.is-selected .node-info strong { color: #fff0cc; }
-html[data-skin="minsu"] .tree-node .node-number,
-html[data-skin="minsu"] .tree-node .node-progress { color: #3e2e20; }
-html[data-skin="minsu"] .tree-node .node-progress-track { background-color: #49332133; }
-html[data-skin="minsu"] .tree-node.is-selected .node-progress-fill { background: #913f2e; }
-html[data-skin="minsu"] .tree-node.is-selected::after {
-  content: "当前";
-  z-index: 4;
-  inset: calc(var(--p) * 9) calc(var(--p) * 9) auto auto;
-  width: 3.65em;
-  height: 1.72em;
-  background: url("current-tag.webp") center / contain no-repeat;
-  color: #673e2c;
-  font: 500 max(9px, calc(var(--p) * 13)) / 1.72 var(--minsu-serif);
-  text-align: center;
-  opacity: .9;
-}
-
 html[data-skin="minsu"] .game-frame[data-page="settings"] .scene-shade {
   background: url("settings-paper.webp") center / cover no-repeat;
 }

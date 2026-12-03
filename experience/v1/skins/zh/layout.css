@@ -162,22 +162,6 @@ html[data-skin="zh"] .chapter-actions {
 }
 html[data-skin="zh"] .chapter-actions .btn:not(.btn-primary) { --zh-button: url("action-cinnabar.webp"); }
 
-html[data-skin="zh"] .tree-node .node-info {
-  inset: calc(100% + var(--p) * 6) 3% auto;
-  padding: 0;
-  align-items: center;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: calc(var(--p) * 8);
-  font-family: var(--zh-serif);
-}
-html[data-skin="zh"] .tree-node .node-number { grid-area: 1 / 1; }
-html[data-skin="zh"] .tree-node .node-info strong { grid-area: 1 / 2; }
-html[data-skin="zh"] .tree-node .node-progress { grid-area: 1 / 3; width: calc(var(--p) * 42); }
-html[data-skin="zh"] .tree-node :is(.node-number, .node-info strong, .node-progress) { color: #493321; text-shadow: 0 1px 2px #fff0caa0; }
-html[data-skin="zh"] .tree-node.is-locked :is(.node-number, .node-info strong) { color: #6b5237; }
-html[data-skin="zh"] .tree-node .node-progress-track { background-color: #7459384d; }
-html[data-skin="zh"] .tree-node.is-selected .node-progress-fill { background: #a8523b; }
-
 html[data-skin="zh"] .game-frame:is([data-page="settings"], [data-page="pause"]) .scene-shade {
   background: linear-gradient(0deg, #2a150fb2, #2b160f23 78%), url("silk.webp") center / cover no-repeat;
 }

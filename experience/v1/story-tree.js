@@ -122,12 +122,21 @@ window.YorollStoryTree = (() => {
   return available.filter(item=>ids.includes(item.id))
    .sort((a,b)=>Math.abs(a.y-node.y)-Math.abs(b.y-node.y)||ids.indexOf(a.id)-ids.indexOf(b.id))[0]?.id||id;
  }
- function linkPath(from,to){
-  const sx=from.x+layout.nodeWidth,sy=from.y+layout.nodeHeight/2;
-  const ex=to.x,ey=to.y+layout.nodeHeight/2;
-  const lane=from.layerSize>1?.25+.5*from.row/(from.layerSize-1):.5,mx=sx+(ex-sx)*lane;
+ function artworkSize(skin){
+  const ratio=({minsu:259/141,meinv:349/200,zh:317/206})[skin]??16/9;
+  const width=Math.min(layout.nodeWidth,layout.nodeHeight*ratio);
+  return {width,height:width/ratio};
+ }
+ function linkPath(from,to,skin){
+  const inset=(layout.nodeWidth-artworkSize(skin).width)/2;
+  const sx=from.x+layout.nodeWidth-inset-.6,sy=from.y+layout.nodeHeight/2;
+  const ex=to.x+inset+.6,ey=to.y+layout.nodeHeight/2;
+  const lane=from.layerSize>1?.25+.5*from.row/(from.layerSize-1):.5;
+  const mx=sx+(ex-sx)*lane;
   if(sy===ey)return `M ${sx} ${sy} H ${ex}`;
-  const sign=Math.sign(ey-sy),r=16;
+  if(skin==='zh')return `M ${sx} ${sy} C ${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;
+  if(skin!=='meinv')return `M ${sx} ${sy} H ${mx} V ${ey} H ${ex}`;
+  const sign=Math.sign(ey-sy),r=7;
   return `M ${sx} ${sy} H ${mx-r} Q ${mx} ${sy} ${mx} ${sy+sign*r} V ${ey-sign*r} Q ${mx} ${ey} ${mx+r} ${ey} H ${ex}`;
  }
  function revealPosition(graph,node,viewport,current={x:0,y:0},{center=false,margin=28,size={width:layout.nodeWidth,height:layout.nodeHeight}}={}){
@@ -153,5 +162,5 @@ window.YorollStoryTree = (() => {
  }
 
  function canPlay(node){return Boolean(node&&node.explored&&node.locked===false);}
- return {layout,create,arrange,choosePath,nextNode,linkPath,revealPosition,easeScrollAxis,canPlay};
+ return {layout,create,arrange,choosePath,nextNode,artworkSize,linkPath,revealPosition,easeScrollAxis,canPlay};
 })();

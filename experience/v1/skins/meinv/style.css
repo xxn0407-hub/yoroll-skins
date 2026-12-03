@@ -112,19 +112,10 @@ html[data-skin="meinv"] :is(.small-progress span, .node-progress-fill) { backgro
 html[data-skin="meinv"] .game-frame:is(.tree-backdrop, .settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop) .scene-shade {
   background: linear-gradient(180deg, #15132a59, #17122d36 70%, #120f21c4), url("city-haze.webp") center / cover;
 }
-html[data-skin="meinv"] :is(.tree-link, .tree-origin-line) { stroke: #6c96c28f; }
-html[data-skin="meinv"] .tree-route { stroke: #7db4e9; }
-html[data-skin="meinv"] .legend-route { background: #7db4e9; }
-html[data-skin="meinv"] :is(.tree-node.is-selected, .save-card.selected, .affinity-card.is-selected .affinity-surface) {
+html[data-skin="meinv"] :is(.save-card.selected, .affinity-card.is-selected .affinity-surface) {
   border-color: #e9a7d8;
   box-shadow: 0 0 calc(var(--p) * 25) #ec87d356;
 }
-html[data-skin="meinv"] .tree-node.is-selected .node-progress-fill { background: #f2b9df; }
-html[data-skin="meinv"] .tree-node .node-lock {
-  background: url("lock.png") center / 65% auto no-repeat;
-  border-color: transparent;
-}
-html[data-skin="meinv"] .tree-node .node-lock svg { opacity: 0; }
 
 /* Dialogs, menus and notifications */
 html[data-skin="meinv"] .glass-menu { background: #2b2344f5; border-color: #dda4d264; }

@@ -141,62 +141,6 @@ html[data-skin="zh"] .chapter-card .card-label {
   font-family: var(--zh-serif);
 }
 
-html[data-skin="zh"] .game-frame[data-page="tree"] .scene-shade {
-  background: linear-gradient(0deg, #3b2015b8, transparent 13%, transparent 87%, #3d2118af),
-    url("scroll.webp") center / cover no-repeat;
-}
-html[data-skin="zh"] [data-page="tree"] :is(.back-heading, .page-footer, .key-hints) {
-  color: #f8e0b4;
-  text-shadow: 0 1px 4px #32170cd9;
-}
-html[data-skin="zh"] [data-page="tree"] :is(.tree-legend, .tree-legend .tree-browse-tip, .tree-legend svg) {
-  color: #ebd3ad;
-}
-html[data-skin="zh"] :is(.tree-link, .tree-origin-line) { stroke: #89704a; }
-html[data-skin="zh"] .tree-route { stroke: #9a462c; }
-html[data-skin="zh"] .legend-route { background: #9a462c; }
-html[data-skin="zh"] .tree-node {
-  background: transparent;
-  border-color: transparent;
-  border-radius: 0;
-  overflow: visible;
-}
-html[data-skin="zh"] .tree-node img,
-html[data-skin="zh"] .tree-node::after {
-  /* Fit the artwork to the opening of the 317 × 206 frame at 106% scale. */
-  mask: url("node-mask.webp") center / calc(106% * 287 / 317) calc(106% * 183 / 206) no-repeat;
-}
-html[data-skin="zh"] .tree-node::after {
-  inset: 0;
-  background: linear-gradient(0deg, #1d130aee, #24130b2b 44%, transparent 65%);
-}
-html[data-skin="zh"] .tree-node::before {
-  content: "";
-  position: absolute;
-  inset: -3%;
-  z-index: 3;
-  background: url("node-frame.webp") center / 100% 100% no-repeat;
-  filter: drop-shadow(0 1px 1px #49321dcc);
-  opacity: .9;
-  pointer-events: none;
-}
-html[data-skin="zh"] .tree-node.is-selected::before {
-  inset: -6.5% -4%;
-  background-image: url("node-selected.webp");
-  filter: saturate(.7) brightness(.9);
-}
-html[data-skin="zh"] .tree-node.is-selected { box-shadow: none; }
-html[data-skin="zh"] .tree-node .node-info {
-  inset-inline: 4%;
-  bottom: 4%;
-}
-html[data-skin="zh"] .tree-node.is-locked :is(.node-number, .node-info strong) { color: #d8c1a3; }
-html[data-skin="zh"] .tree-node .node-lock {
-  background: url("lock.webp") center / auto 69% no-repeat;
-  border-color: transparent;
-}
-html[data-skin="zh"] .tree-node .node-lock svg { visibility: hidden; }
-
 html[data-skin="zh"] .game-frame:is(.settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop) .scene-shade {
   background: linear-gradient(0deg, #1d100cf0, #351c13cd 56%, #37190b80),
     url("silk.webp") center / cover no-repeat;

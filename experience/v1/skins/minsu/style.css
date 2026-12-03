@@ -140,68 +140,6 @@ html[data-skin="minsu"] .chapter-card.is-locked .card-label {
   background-image: url("chapter-locked.webp");
 }
 
-html[data-skin="minsu"] .game-frame[data-page="tree"] .scene-shade {
-  background: url("scroll.webp") center / cover no-repeat;
-}
-html[data-skin="minsu"] .game-frame[data-page="tree"]
-  :is(.back-heading, .back-button) {
-  color: #251911;
-  text-shadow: 0 0 3px #f1dcb58f;
-}
-html[data-skin="minsu"] .game-frame[data-page="tree"]
-  :is(.page-footer, .keycap, .tree-legend, .tree-legend svg, .tree-legend .tree-browse-tip) {
-  color: #f3e7cb;
-  text-shadow: 0 1px 3px #1c140a;
-}
-html[data-skin="minsu"] .game-frame[data-page="tree"] .back-button:is(:hover, :focus-visible, :active) { color: #862e20; }
-html[data-skin="minsu"] .game-frame[data-page="tree"] .keycap { border-color: #e1c7aa85; }
-html[data-skin="minsu"] :is(.tree-link, .tree-origin-line) { stroke: #5e49349c; }
-html[data-skin="minsu"] .tree-route { stroke: #9f3825; }
-html[data-skin="minsu"] .legend-route { background: #9f3825; }
-
-html[data-skin="minsu"] .tree-node::before {
-  background: url("tree-frame.png") center / 100% 100% no-repeat;
-  opacity: .75;
-}
-html[data-skin="minsu"] .tree-node.is-selected {
-  border-color: #a55439;
-  box-shadow: 0 0 calc(var(--p) * 24) #8d362d60;
-}
-html[data-skin="minsu"] .tree-node.is-selected::before {
-  background-image: url("tree-current-frame.png");
-  opacity: 1;
-}
-html[data-skin="minsu"] .tree-node .node-info strong {
-  position: relative;
-  isolation: isolate;
-  color: #271b11;
-}
-html[data-skin="minsu"] .tree-node .node-info strong::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(var(--p) * -4) 0 calc(var(--p) * -7);
-  background: url("tree-name.png") left center / 100% 100% no-repeat;
-}
-html[data-skin="minsu"] .tree-node.is-selected .node-info strong {
-  color: #fff0d0;
-}
-html[data-skin="minsu"] .tree-node.is-selected .node-info strong::before {
-  background-image: url("tree-name-selected.png");
-}
-html[data-skin="minsu"] .tree-node.is-locked .node-info strong {
-  color: #ede0c4;
-}
-html[data-skin="minsu"] .tree-node.is-locked .node-info strong::before {
-  background: none;
-}
-html[data-skin="minsu"] :is(.tree-node.is-selected, .tree-node.is-route) .node-progress-fill { background: #ead1a1; }
-html[data-skin="minsu"] .tree-node .node-lock {
-  background: url("lock.png") center / 67% auto no-repeat;
-  border-color: transparent;
-}
-html[data-skin="minsu"] .tree-node .node-lock svg { opacity: 0; }
-
 /* Ink material for shared screens, menus, dialogue and notifications */
 html[data-skin="minsu"] .game-frame:is(.settings-backdrop, .saves-backdrop, .affinity-backdrop, .profile-backdrop, [data-page="pause"]) .scene-shade {
   background: linear-gradient(0deg, #090f0bb5, transparent 64%), url("paper.webp") center / cover;
