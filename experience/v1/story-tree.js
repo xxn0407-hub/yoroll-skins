@@ -130,7 +130,7 @@ window.YorollStoryTree = (() => {
   const sign=Math.sign(ey-sy),r=16;
   return `M ${sx} ${sy} H ${mx-r} Q ${mx} ${sy} ${mx} ${sy+sign*r} V ${ey-sign*r} Q ${mx} ${ey} ${mx+r} ${ey} H ${ex}`;
  }
- function revealPosition(graph,node,viewport,current={x:0,y:0},{center=false,margin=28}={}){
+ function revealPosition(graph,node,viewport,current={x:0,y:0},{center=false,margin=28,size={width:layout.nodeWidth,height:layout.nodeHeight}}={}){
   const axis=(start,size,visible,offset,total)=>{
    const inset=Math.min(margin,Math.max(0,(visible-size)/2));
    let next=offset;
@@ -139,9 +139,19 @@ window.YorollStoryTree = (() => {
    else if(start+size>offset+visible-inset)next=start+size-visible+inset;
    return Math.max(0,Math.min(Math.max(0,total-visible),next));
   };
-  return {x:axis(node.x,layout.nodeWidth,viewport.width,current.x,graph.layout.width),y:axis(node.y,layout.nodeHeight,viewport.height,current.y,graph.layout.height)};
+  return {x:axis(node.x,size.width,viewport.width,current.x,graph.layout.width),y:axis(node.y,size.height,viewport.height,current.y,graph.layout.height)};
+ }
+
+ function easeScrollAxis(position,velocity,target,elapsed,settlingTime){
+  const distance=position-target;
+  const rate=1/settlingTime;
+  const motion=velocity+distance*rate;
+  const decay=Math.exp(-elapsed*rate);
+  const remaining=(distance+motion*elapsed)*decay;
+  if(distance*remaining<=0)return {position:target,velocity:0};
+  return {position:target+remaining,velocity:(velocity-motion*elapsed*rate)*decay};
  }
 
  function canPlay(node){return Boolean(node&&node.explored&&node.locked===false);}
- return {layout,create,arrange,choosePath,nextNode,linkPath,revealPosition,canPlay};
+ return {layout,create,arrange,choosePath,nextNode,linkPath,revealPosition,easeScrollAxis,canPlay};
 })();

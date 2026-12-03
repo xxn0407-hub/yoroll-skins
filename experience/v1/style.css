@@ -47,7 +47,7 @@
 .tree-connections{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none}
 .tree-link,.tree-origin-line{stroke:#84948880;stroke-width:1.3;fill:none}
 .tree-link,.tree-route{stroke-dasharray:1;stroke-dashoffset:0}
-.tree-route{stroke:#dbd3b8;stroke-width:1.8;fill:none;opacity:0;transition:opacity .4s var(--soft)}
+.tree-route{stroke:#dbd3b8;stroke-width:1.8;fill:none;opacity:0}
 .tree-route.is-active{opacity:1}
 .tree-node img{opacity:.64;filter:saturate(.74);transition:opacity .45s var(--soft),filter .45s var(--soft)}
 .tree-node.is-route{border-color:#c9cfaa70}
@@ -59,10 +59,10 @@
 .tree-node{transition:border-color .35s,transform .4s var(--ease),box-shadow .4s var(--ease)}
 
 /* The graph uses the full available width and pans on both axes. */
-.tree-viewport{width:100%;height:100%;overflow:auto;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;touch-action:pan-x pan-y;cursor:grab;user-select:none}
+.tree-viewport{width:100%;height:100%;overflow:auto;overflow-anchor:none;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:none;touch-action:pan-x pan-y;cursor:grab;user-select:none}
 .tree-viewport::-webkit-scrollbar{display:none;width:0;height:0}
 .tree-viewport.is-dragging,.tree-viewport.is-dragging *{cursor:grabbing!important}
-.tree-viewport.is-dragging .tree-node{transform:none}
+.tree-viewport.is-dragging .tree-node,[data-tree-pan-state="moving"] .tree-viewport .tree-node:hover{transform:none}
 .tree-legend .tree-browse-tip{color:#748378;font-size:calc(var(--p)*13);margin-left:calc(var(--p)*5)}
 
 /* Per-fragment progress, locked branches and a soft selection glow. */

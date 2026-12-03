@@ -158,7 +158,6 @@ function cancelPageMotion(){
  failureSoundRequest=null;delete frame.dataset.failureSound;
  gameoverSoundRequest=null;delete frame.dataset.gameoverSound;
  disposeStoryScroll();
- treeRouteMotions.clear();
  for(const animation of enterAnimations)animation.cancel();
  enterAnimations.clear();
  for(const timer of timers)clearTimeout(timer);
@@ -508,17 +507,15 @@ function bindChapterRail(){
 }
 const storyTree = window.YorollStoryTree;
 const storyStates = new Map();
-const treeRouteMotions = new Map();
-let treeScrollCleanup=null,treeRevealNode=null,treeViewportMove=null;
+let treeScrollCleanup=null,treeRevealNode=null,treeViewportMove=null,treeStopPan=null;
 let ignoreStoryClickUntil=0,ignoreStoryHoverUntil=0;
 function currentStoryState(){
+ const existing=storyStates.get(selectedChapter);
+ if(existing)return existing;
  const graph=storyTree.create(activeChapter());
- if(!storyStates.has(selectedChapter))storyStates.set(selectedChapter,{node:'03',path:['01','03'],scroll:0,scrollY:null});
- const state=storyStates.get(selectedChapter);
- if(!storyTree.canPlay(graph.nodes.find(node=>node.id===state.node))){
-  const first=graph.nodes.find(node=>node.id==='03'&&storyTree.canPlay(node))||graph.nodes.find(storyTree.canPlay);
-  state.node=first?.id;state.path=first?storyTree.choosePath(graph,first.id):[];state.scroll=0;state.scrollY=null;
- }
+ const first=graph.nodes.find(node=>node.id==='03'&&storyTree.canPlay(node))||graph.nodes.find(storyTree.canPlay);
+ const state={graph,node:first?.id,path:first?storyTree.choosePath(graph,first.id):[],scroll:0,scrollY:null};
+ storyStates.set(selectedChapter,state);
  return state;
 }
 function storyProgressMarkup(node){
@@ -554,7 +551,7 @@ function largeCardDustMarkup(className='node-dust save-dust'){
  return storyDustMarkup(className,motes);
 }
 function treeView(){
- const chapter=activeChapter(),graph=storyTree.create(chapter),state=currentStoryState();
+ const chapter=activeChapter(),state=currentStoryState(),{graph}=state;
  const {layout}=graph;
  const exploration=Math.round(100*graph.nodes.filter(node=>!node.locked).length/graph.nodes.length);
  const root=graph.nodes.find(node=>!graph.edges.some(edge=>edge[1]===node.id));
@@ -571,138 +568,268 @@ function treeView(){
  return `${pageHeading('剧情树','chapters')}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height}"><svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true"><path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x}"/>${edges}</svg><div class="tree-root" style="--root-x:${root.x-18};--root-y:${root.y+layout.nodeHeight/2-5}" data-enter="tree-line"></div>${nodes}</div></div></div></div><div class="tree-tools" data-enter="footer"><div class="tree-exploration"><span>探索度</span><strong>${exploration}%</strong><span class="small-progress" role="progressbar" aria-label="探索度" aria-valuenow="${exploration}" aria-valuemin="0" aria-valuemax="100"><span style="width:${exploration}%"></span></span></div>${button('当前位置','tree-recenter','btn-small')}</div>${footer(`<div class="tree-legend"><span>${icon('lock')} 未探索</span><span><i class="legend-route"></i> 当前路线</span><span class="tree-browse-tip">拖动浏览 · Shift＋滚轮横移</span></div>`,'<span><span class="keycap">↑ ↓ ← →</span> 选择片段</span><span><span class="keycap">Enter</span> 从此处开始</span><span><span class="keycap">Esc</span> 返回</span>')}<div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
 }
 function disposeStoryScroll(){
- treeScrollCleanup?.();treeScrollCleanup=null;treeRevealNode=null;treeViewportMove=null;
+ treeScrollCleanup?.();treeScrollCleanup=null;treeRevealNode=null;treeViewportMove=null;treeStopPan=null;
 }
 function bindStoryScroll(){
- const viewport=$('.tree-viewport');if(!viewport)return;
- const state=currentStoryState(),graph=storyTree.create(activeChapter());
+ const viewport=$('.tree-viewport');
+ if(!viewport)return;
+ const board=viewport.querySelector('.tree-board');
+ const state=currentStoryState(),{graph}=state;
+ const nodes=new Map([...viewport.querySelectorAll('[data-story-node]')].map(card=>[card.dataset.storyNode,card]));
  const controller=new AbortController(),options={signal:controller.signal};
- let motionFrame=0,drag=null,wheelTarget=null;
+ let scale=unit(1),viewSize={width:0,height:0},limit={x:0,y:0};
+ let position={x:0,y:0},velocity={x:0,y:0},target=null;
+ let motionFrame=0,previousTime=0,settlingTime=80,drag=null,dragFrame=0;
+ const edgeFades=new Map();
  const current=()=>({x:viewport.scrollLeft,y:viewport.scrollTop});
- const maximum=()=>({x:Math.max(0,viewport.scrollWidth-viewport.clientWidth),y:Math.max(0,viewport.scrollHeight-viewport.clientHeight)});
- const clamp=point=>{const max=maximum();return{x:Math.max(0,Math.min(max.x,point.x)),y:Math.max(0,Math.min(max.y,point.y))};};
- const update=()=>{
-  state.scroll=viewport.scrollLeft/unit(1);state.scrollY=viewport.scrollTop/unit(1);
-  const max=maximum();
-  // Fade the graph itself into the unchanged scene, with no dark edge overlays.
-  const edges={left:Math.min(unit(120),viewport.scrollLeft),right:Math.min(unit(120),max.x-viewport.scrollLeft),top:Math.min(unit(96),viewport.scrollTop),bottom:Math.min(unit(96),max.y-viewport.scrollTop)};
-  for(const [edge,distance] of Object.entries(edges))viewport.style.setProperty(`--tree-fade-${edge}`,`${Math.max(0,distance).toFixed(2)}px`);
- };
- const stop=()=>{cancelAnimationFrame(motionFrame);motionFrame=0;frame.dataset.treePanState='ready';};
- const place=point=>{viewport.scrollLeft=point.x;viewport.scrollTop=point.y;update();};
- function scrollTo(point,duration=440){
-  stop();const from=current(),to=clamp(point);
-  if(motionPreference.matches||Math.hypot(to.x-from.x,to.y-from.y)<1){place(to);wheelTarget=null;return;}
-  frame.dataset.treePanState='moving';const start=performance.now();
-  const tick=now=>{
-   if(!viewport.isConnected||document.hidden){wheelTarget=null;stop();return;}
-   const t=Math.min(1,(now-start)/duration),ease=1-(1-t)**4;
-   place({x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease});
-   if(t<1)motionFrame=requestAnimationFrame(tick);
-   else{motionFrame=0;wheelTarget=null;frame.dataset.treePanState='ready';update();}
+ const clamp=point=>({x:Math.max(0,Math.min(limit.x,point.x)),y:Math.max(0,Math.min(limit.y,point.y))});
+ const place=point=>viewport.scrollTo(point.x,point.y);
+ function update(){
+  const {x,y}=current();
+  state.scroll=x/scale;
+  state.scrollY=y/scale;
+  const horizontal=120*scale,vertical=96*scale;
+  const edges={left:Math.min(horizontal,x),right:Math.min(horizontal,limit.x-x),
+   top:Math.min(vertical,y),bottom:Math.min(vertical,limit.y-y)};
+  for(const [edge,distance] of Object.entries(edges)){
+   const value=Math.max(0,Math.round(distance));
+   if(edgeFades.get(edge)===value)continue;
+   edgeFades.set(edge,value);
+   viewport.style.setProperty('--tree-fade-'+edge,value+'px');
+  }
+ }
+ function stopMotion(){
+  cancelAnimationFrame(motionFrame);
+  motionFrame=0;
+  target=null;
+  velocity={x:0,y:0};
+  frame.dataset.treePanState=drag?.moved?'dragging':'ready';
+ }
+ function advance(now){
+  if(!viewport.isConnected||document.hidden){stopMotion();return;}
+  const elapsed=Math.min(20,Math.max(0,now-previousTime));
+  previousTime=now;
+  const x=storyTree.easeScrollAxis(position.x,velocity.x,target.x,elapsed,settlingTime);
+  const y=storyTree.easeScrollAxis(position.y,velocity.y,target.y,elapsed,settlingTime);
+  const dx=x.position-position.x,dy=y.position-position.y;
+  const step=Math.hypot(dx,dy);
+  const speedLimit=elapsed*Math.min(3.1,Math.hypot(velocity.x,velocity.y)+elapsed*.035);
+  const fraction=step>speedLimit?speedLimit/step:1;
+  const proposed={x:position.x+dx*fraction,y:position.y+dy*fraction};
+  const next=clamp(proposed);
+  velocity={
+   x:next.x!==proposed.x?0:fraction<1?dx*fraction/elapsed:x.velocity,
+   y:next.y!==proposed.y?0:fraction<1?dy*fraction/elapsed:y.velocity
   };
-  motionFrame=requestAnimationFrame(tick);
+  position=next;
+  if(Math.hypot(position.x-target.x,position.y-target.y)<.5){
+   place(target);
+   stopMotion();
+   return;
+  }
+  place(position);
+  motionFrame=requestAnimationFrame(advance);
+ }
+ function slideTo(point,time=80,initialVelocity){
+  target=clamp(point);
+  settlingTime=time;
+  if(motionPreference.matches){
+   place(target);
+   stopMotion();
+   return;
+  }
+  // Keyboard or wheel input can update the target without restarting the current pan.
+  if(motionFrame)return;
+  position=current();
+  if(Math.hypot(position.x-target.x,position.y-target.y)<.5){stopMotion();return;}
+  velocity=initialVelocity??{x:0,y:0};
+  previousTime=performance.now();
+  frame.dataset.treePanState='moving';
+  cancelPendingHover();
+  motionFrame=requestAnimationFrame(advance);
+ }
+ function measure(){
+  viewSize={width:viewport.clientWidth,height:viewport.clientHeight};
+  limit={x:Math.max(0,viewport.scrollWidth-viewSize.width),y:Math.max(0,viewport.scrollHeight-viewSize.height)};
+  const nextScale=unit(1);
+  if(Math.abs(nextScale-scale)>.0001){
+   const saved={x:state.scroll*nextScale,y:state.scrollY*nextScale};
+   scale=nextScale;
+   stopMotion();
+   place(clamp(saved));
+  }
+  if(target)target=clamp(target);
+  update();
+ }
+ function positionForNode(id,offset,{center=false,margin=28}={}){
+  const node=graph.nodes.find(item=>item.id===id);
+  const card=nodes.get(id);
+  if(!node||!card)return offset;
+  const label=card.querySelector('.node-info');
+  const size={width:card.offsetWidth/scale,height:Math.max(card.offsetHeight,label.offsetTop+label.offsetHeight)/scale};
+  const point=storyTree.revealPosition(graph,node,
+   {width:viewSize.width/scale,height:viewSize.height/scale},
+   {x:offset.x/scale,y:offset.y/scale},{center,margin,size});
+  return clamp({x:point.x*scale,y:point.y*scale});
  }
  treeRevealNode=(id,center=false)=>{
-  const node=graph.nodes.find(item=>item.id===id);if(!node)return;
-  const target=storyTree.revealPosition(graph,node,{width:viewport.clientWidth/unit(1),height:viewport.clientHeight/unit(1)},{x:viewport.scrollLeft/unit(1),y:viewport.scrollTop/unit(1)},{center});
-  wheelTarget=null;scrollTo({x:unit(target.x),y:unit(target.y)});
+  const here=current();
+  if(!center){
+   const visible=positionForNode(id,here,{margin:0});
+   if(Math.hypot(visible.x-here.x,visible.y-here.y)<1){
+    stopMotion();
+    return;
+   }
+  }
+  slideTo(positionForNode(id,here,{center}));
  };
  treeViewportMove=(direction,axis='y')=>{
-  wheelTarget=null;const next=current();next[axis]+=direction*(axis==='x'?viewport.clientWidth:viewport.clientHeight)*.8;scrollTo(next);
+  const next={...(target??current())};
+  next[axis]+=direction*(axis==='x'?viewSize.width:viewSize.height)*.8;
+  slideTo(next);
  };
- if(state.scrollY==null){
-  const node=graph.nodes.find(item=>item.id===state.node);
-  const initial=storyTree.revealPosition(graph,node,{width:viewport.clientWidth/unit(1),height:viewport.clientHeight/unit(1)},{x:0,y:0},{center:true});
-  state.scroll=0;state.scrollY=initial.y;
- }
- place(clamp({x:unit(state.scroll),y:unit(state.scrollY)}));frame.dataset.treePanState='ready';
+
+ // Restore the chapter's saved view once. Resizing then preserves that graph position.
+ const restored={x:state.scroll,y:state.scrollY};
+ measure();
+ const y=restored.y===null?positionForNode(state.node,{x:0,y:0},{center:true}).y:restored.y*scale;
+ place(clamp({x:restored.x*scale,y}));
+ update();
+ frame.dataset.treePanState='ready';
  viewport.addEventListener('scroll',update,{...options,passive:true});
  viewport.addEventListener('dragstart',event=>event.preventDefault(),options);
+ // The graph controls focus and reveal together. Native pointer focus can pan a clipped card.
+ viewport.addEventListener('mousedown',event=>{
+  if(event.button===0&&event.target.closest('.tree-node:not(:disabled)'))event.preventDefault();
+ },options);
  viewport.addEventListener('wheel',event=>{
-  if(event.ctrlKey||event.metaKey)return;
-  let dx=event.deltaX,dy=event.deltaY;
+  if(event.ctrlKey||event.metaKey||drag?.moved)return;
+  const mode=event.deltaMode;
+  let {deltaX:dx,deltaY:dy}=event;
   if(event.shiftKey){dx=dx||dy;dy=0;}
   if(!dx&&!dy)return;
-  event.preventDefault();cancelPendingHover();ignoreStoryHoverUntil=performance.now()+250;
-  const factor=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
-  if(event.deltaMode===0&&(Math.abs(dx)>0||Math.abs(dy)<50)){
-   stop();wheelTarget=null;const position=current();place(clamp({x:position.x+dx*factor,y:position.y+dy*factor}));
-  }else{
-   const previous=wheelTarget||current();wheelTarget=clamp({x:previous.x+dx*factor,y:previous.y+dy*factor});scrollTo(wheelTarget,280);
-  }
+  event.preventDefault();
+  ignoreStoryHoverUntil=performance.now()+200;
+  const from=motionFrame?position:current();
+  const next=target??from;
+  const x=motionFrame&&dx*(next.x-from.x)<0?from.x:next.x;
+  const y=motionFrame&&dy*(next.y-from.y)<0?from.y:next.y;
+  slideTo({x:x+dx*(mode===1?16:mode===2?viewSize.width:1),y:y+dy*(mode===1?16:mode===2?viewSize.height:1)},36);
  },{...options,passive:false});
  viewport.addEventListener('pointerdown',event=>{
-  if(event.button!==0||event.pointerType!=='mouse')return;
-  const bounds=viewport.getBoundingClientRect();
-  if(event.clientY>=bounds.top+viewport.clientHeight||event.clientX>=bounds.left+viewport.clientWidth)return;
-  stop();wheelTarget=null;
-  drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,startLeft:viewport.scrollLeft,startTop:viewport.scrollTop,lastX:event.clientX,lastY:event.clientY,lastTime:event.timeStamp,vx:0,vy:0,moved:false};
+  if(event.button!==0||!event.isPrimary)return;
+  stopMotion();
+  ignoreStoryClickUntil=0;
+  if(event.pointerType!=='mouse')return;
+  const pointer={x:event.clientX,y:event.clientY};
+  drag={id:event.pointerId,origin:current(),start:pointer,last:pointer,time:event.timeStamp,velocity:{x:0,y:0},moved:false};
  },options);
- viewport.addEventListener('pointermove',event=>{
-  if(!drag||event.pointerId!==drag.id)return;
-  const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
-  if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;viewport.classList.add('is-dragging');viewport.setPointerCapture(event.pointerId);frame.dataset.treePanState='dragging';cancelPendingHover();}
+ function placeDrag(finished){
+  place(clamp({x:finished.origin.x+finished.start.x-finished.last.x,y:finished.origin.y+finished.start.y-finished.last.y}));
+ }
+ window.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id||!(event.buttons&1))return;
+  const pointer={x:event.clientX,y:event.clientY};
+  if(!drag.moved&&Math.hypot(pointer.x-drag.start.x,pointer.y-drag.start.y)>6){
+   drag.moved=true;
+   viewport.classList.add('is-dragging');
+   viewport.setPointerCapture(event.pointerId);
+   frame.dataset.treePanState='dragging';
+   cancelPendingHover();
+  }
+  const elapsed=Math.max(1,event.timeStamp-drag.time);
+  const weight=1-Math.exp(-elapsed/30);
+  for(const axis of ['x','y']){
+   const next=Math.max(-2.2,Math.min(2.2,(drag.last[axis]-pointer[axis])/elapsed));
+   drag.velocity[axis]+=(next-drag.velocity[axis])*weight;
+  }
+  drag.last=pointer;
+  drag.time=event.timeStamp;
   if(!drag.moved)return;
-  event.preventDefault();const elapsed=Math.max(1,event.timeStamp-drag.lastTime);
-  drag.vx=Math.max(-2,Math.min(2,(drag.lastX-event.clientX)/elapsed));drag.vy=Math.max(-2,Math.min(2,(drag.lastY-event.clientY)/elapsed));
-  drag.lastX=event.clientX;drag.lastY=event.clientY;drag.lastTime=event.timeStamp;
-  place(clamp({x:drag.startLeft-dx,y:drag.startTop-dy}));
+  event.preventDefault();
+  if(!dragFrame)dragFrame=requestAnimationFrame(()=>{
+   dragFrame=0;
+   placeDrag(drag);
+  });
  },options);
+ function clearDrag(){
+  const finished=drag;
+  drag=null;
+  cancelAnimationFrame(dragFrame);
+  dragFrame=0;
+  viewport.classList.remove('is-dragging');
+  if(finished&&viewport.hasPointerCapture(finished.id))viewport.releasePointerCapture(finished.id);
+  return finished;
+ }
  function endDrag(event){
-  if(!drag||event.pointerId!==undefined&&event.pointerId!==drag.id)return;
-  const finished=drag;drag=null;viewport.classList.remove('is-dragging');
-  if(viewport.hasPointerCapture(finished.id))viewport.releasePointerCapture(finished.id);
-  if(finished.moved){
-   ignoreStoryClickUntil=performance.now()+180;ignoreStoryHoverUntil=performance.now()+250;
-   const cancelled=event.type==='blur'||event.type==='pointercancel'||event.timeStamp-finished.lastTime>100,position=current();
-   scrollTo({x:position.x+(cancelled?0:finished.vx*150),y:position.y+(cancelled?0:finished.vy*150)},500);
+  if(!drag||event.pointerId!==drag.id)return;
+  const finished=clearDrag();
+  if(!finished.moved)return;
+  ignoreStoryClickUntil=performance.now()+120;
+  ignoreStoryHoverUntil=performance.now()+200;
+  placeDrag(finished);
+  frame.dataset.treePanState='ready';
+  if(!motionPreference.matches&&event.type==='pointerup'&&event.timeStamp-finished.time<90){
+   const point=current(),drift=145;
+   slideTo({x:point.x+finished.velocity.x*drift,y:point.y+finished.velocity.y*drift},95,finished.velocity);
   }
  }
- viewport.addEventListener('pointerup',endDrag,options);viewport.addEventListener('pointercancel',endDrag,options);window.addEventListener('blur',endDrag,options);
- const resize=new ResizeObserver(()=>{stop();wheelTarget=null;place(clamp({x:unit(state.scroll),y:unit(state.scrollY)}));});resize.observe(viewport);
- treeScrollCleanup=()=>{stop();update();controller.abort();resize.disconnect();viewport.classList.remove('is-dragging');};
+ treeStopPan=()=>{clearDrag();stopMotion();};
+ window.addEventListener('pointerup',endDrag,options);
+ window.addEventListener('pointercancel',endDrag,options);
+ viewport.addEventListener('lostpointercapture',endDrag,options);
+ window.addEventListener('blur',treeStopPan,options);
+ const resize=new ResizeObserver(measure);
+ resize.observe(viewport);
+ resize.observe(board);
+ treeScrollCleanup=()=>{treeStopPan();update();controller.abort();resize.disconnect();};
 }
 
 function updateStoryRoute(path){
+ const activeEdges=new Set(path.slice(1).map((id,index)=>path[index]+'-'+id));
  $$('.tree-route').forEach(line=>{
-  const active=path.some((id,index)=>`${id}-${path[index+1]}`===line.dataset.treeRoute);
+  const active=activeEdges.has(line.dataset.treeRoute);
   const wasActive=line.classList.contains('is-active');
-  line.classList.toggle('is-active',active);
   if(active===wasActive)return;
-  for(const animation of [...enterAnimations])if(animation.effect?.target===line){enterAnimations.delete(animation);animation.cancel();}
-  const previous=treeRouteMotions.get(line);
-  if(previous){enterAnimations.delete(previous);previous.cancel();treeRouteMotions.delete(line);}
-  if(!active||motionPreference.matches)return;
-  const motion=animate(line,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:540,easing:'cubic-bezier(.22,.68,.25,1)'});
-  treeRouteMotions.set(line,motion);
-  motion?.finished.then(()=>{if(treeRouteMotions.get(line)===motion)treeRouteMotions.delete(line);}).catch(()=>{});
+  const style=getComputedStyle(line),opacity=Number(style.opacity),dash=style.strokeDashoffset;
+  for(const animation of line.getAnimations()){
+   if(enterAnimations.delete(animation))animation.cancel();
+  }
+  line.classList.toggle('is-active',active);
+  if(motionPreference.matches)return;
+  animate(line,[
+   {opacity,strokeDashoffset:active&&opacity<.02?1:dash},
+   {opacity:active?1:0,strokeDashoffset:active?0:dash}
+  ],{duration:active?420:260,easing:'cubic-bezier(.22,.68,.25,1)'});
  });
 }
-function selectStoryNode(id,{focus=false,sound=true}={}){
+function selectStoryNode(id,{focus=false,sound=true,reveal=true}={}){
  if(currentPage!=='tree'||screen.getAttribute('aria-busy')==='true')return;
- const graph=storyTree.create(activeChapter()),node=graph.nodes.find(item=>item.id===id);
+ const state=currentStoryState(),{graph}=state,node=graph.nodes.find(item=>item.id===id);
  if(!storyTree.canPlay(node))return;
- const state=currentStoryState();
- if(state.node===id){if(focus)$(`[data-story-node="${id}"]`)?.focus({preventScroll:true});treeRevealNode?.(id);return;}
- state.node=id;state.path=storyTree.choosePath(graph,id,state.path);
- frame.dataset.treeNode=id;frame.dataset.treeTransition='ready';
- if(sound)uiSound.play('chapter',{level:.5,throttle:220});
- $$('.tree-node').forEach(card=>{
-  const selected=card.dataset.storyNode===id;
-  card.classList.toggle('is-selected',selected);card.classList.toggle('is-route',state.path.includes(card.dataset.storyNode));
-  card.setAttribute('aria-pressed',String(selected));card.tabIndex=selected?0:-1;
- });
- updateStoryRoute(state.path);
- treeRevealNode?.(id);
+ if(state.node!==id){
+  state.node=id;state.path=storyTree.choosePath(graph,id,state.path);
+  frame.dataset.treeNode=id;frame.dataset.treeTransition='ready';
+  if(sound)uiSound.play('chapter',{level:.5,throttle:220});
+  $$('.tree-node').forEach(card=>{
+   const selected=card.dataset.storyNode===id;
+   card.classList.toggle('is-route',state.path.includes(card.dataset.storyNode));
+   if(card.classList.contains('is-selected')===selected)return;
+   card.classList.toggle('is-selected',selected);
+   card.setAttribute('aria-pressed',String(selected));
+   card.tabIndex=selected?0:-1;
+  });
+  updateStoryRoute(state.path);
+  $('#tree-announcement').textContent=`已选择片段 ${id}，${node.name}，${node.route}`;
+ }
  if(focus)$(`[data-story-node="${id}"]`)?.focus({preventScroll:true});
- $('#tree-announcement').textContent=`已选择片段 ${id}，${node.name}，${node.route}`;
+ if(reveal)treeRevealNode?.(id);
 }
 function startStoryNode(id=currentStoryState().node){
  if(currentPage!=='tree'||screen.getAttribute('aria-busy')==='true')return;
- const node=storyTree.create(activeChapter()).nodes.find(item=>item.id===id);
+ const node=currentStoryState().graph.nodes.find(item=>item.id===id);
  if(!storyTree.canPlay(node))return;
- selectStoryNode(id,{sound:false});
+ selectStoryNode(id,{sound:false,reveal:false});
  playbackStoryNode={...node,chapter:selectedChapter};
  playbackPosition=0;playbackPaused=false;
  go('gameplay');
@@ -928,6 +1055,7 @@ async function go(page,{replace=false,skipExit=false,silent=false}={}){
  if(!renders[page])page='home';
  const id=++transitionId;
  const old=currentPage;
+ if(old==='tree')treeStopPan?.();
  if(page==='affinity'&&['home','cover'].includes(old))affinityReturnPage=old;
  cancelPendingHover();
  if(!silent&&screen.children.length&&page!==old&&!['result','failure','gameover','exit','logout'].includes(page))uiSound.play('transition',{level:.85,delay:.03});
@@ -1508,7 +1636,7 @@ document.addEventListener('keydown',event=>{
  if(currentPage==='tree'&&!event.metaKey&&!event.ctrlKey){
   if(['PageUp','PageDown'].includes(event.key)){event.preventDefault();treeViewportMove?.(event.key==='PageDown'?1:-1,event.shiftKey?'x':'y');return;}
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)){
-   event.preventDefault();const state=currentStoryState();selectStoryNode(storyTree.nextNode(storyTree.create(activeChapter()),state.node,event.key,state.path),{focus:true});return;
+   event.preventDefault();const state=currentStoryState();selectStoryNode(storyTree.nextNode(state.graph,state.node,event.key,state.path),{focus:true});return;
   }
   if(event.key==='Enter'&&(!event.target.closest('button,a')||event.target.closest('.tree-node'))){event.preventDefault();startStoryNode();return;}
  }
