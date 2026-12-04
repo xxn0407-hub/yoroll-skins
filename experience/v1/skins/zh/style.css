@@ -225,14 +225,22 @@ html[data-skin="zh"] :is(.choice-option, .suite-choice) {
   box-shadow: none;
 }
 html[data-skin="zh"] :is(.choice-option, .suite-choice):is(:hover, :focus-visible) {
-  background: var(--zh-hover) center / 100% 100% no-repeat;
+  background-image: var(--zh-hover);
   border-color: transparent;
 }
 html[data-skin="zh"] :is(.choice-option.is-chosen, .suite-choice.is-selected) {
-  background: url("choice-selected.webp") center / 100% 100% no-repeat;
+  background-image: url("choice-selected.webp");
+}
+html[data-skin="zh"] .choice-option {
+  background-size: contain;
+  backdrop-filter: none;
 }
 html[data-skin="zh"] .choice-option::before { background: none; }
-html[data-skin="zh"] #qte-progress { stroke: #ebbe77; }
+html[data-skin="zh"] .qte-ring circle:first-child { stroke: #e6b56554; }
+html[data-skin="zh"] #qte-progress {
+  stroke: #f8d787;
+  stroke-linecap: round;
+}
 html[data-skin="zh"] :is(.qte-key, .suite-orb, .qte-key:hover) {
   background: url("qte-token.webp") center / contain no-repeat;
   border-color: transparent;
@@ -240,8 +248,10 @@ html[data-skin="zh"] :is(.qte-key, .suite-orb, .qte-key:hover) {
   text-shadow: 0 1px 5px #4c2b1b;
 }
 html[data-skin="zh"] .qte-key {
+  --qte-key-inset: 5%;
+  backdrop-filter: none;
   font-family: var(--zh-serif);
-  font-size: calc(var(--p) * 28);
+  font-size: max(11px, calc(var(--p) * 25));
   white-space: nowrap;
 }
 

@@ -29,9 +29,20 @@ html[data-skin="nocturne"] .game-frame[data-page="settings"] .scene {
 html[data-skin="nocturne"] .qte-ring {
   background: url("qte-ring.webp") center / contain no-repeat;
 }
-html[data-skin="nocturne"] .qte-ring circle:first-child { stroke-opacity: .4; }
+html[data-skin="nocturne"] .qte-ring circle:first-child {
+  stroke: #b6d5e0;
+  stroke-opacity: .32;
+}
 html[data-skin="nocturne"] #qte-progress {
-  stroke: #efdfb9;
+  stroke: #ccf3ff;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 2px #e5d29d66);
+  filter: drop-shadow(0 0 2px #8edbfb80);
+}
+html[data-skin="nocturne"] .qte-key {
+  border-color: transparent;
+  background: radial-gradient(circle, #17344383, #101a2266 62%, transparent 74%);
+  backdrop-filter: none;
+}
+html[data-skin="nocturne"] .qte-key:is(:hover, :focus-visible):not(:disabled) {
+  background: radial-gradient(circle, #264d5da8, #101a2266 62%, transparent 74%);
 }

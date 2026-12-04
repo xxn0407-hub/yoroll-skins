@@ -200,17 +200,41 @@ html[data-skin="meinv"] .suite-choice-rule {
 }
 html[data-skin="meinv"] .choice-outline { display: none; }
 html[data-skin="meinv"] .choice-option {
-  background: url("option.webp") center / contain no-repeat;
+  background: url("choice-glow.webp") center / 117% auto no-repeat;
+  backdrop-filter: none;
   color: #ffebfa;
-  text-shadow: 0 1px 5px #2d133a;
+  text-shadow: 0 1px 5px #451737;
+  transition: color .25s, opacity .25s, filter .28s, transform .35s var(--ease);
 }
 html[data-skin="meinv"] .choice-option:is(:hover, :focus-visible, .is-chosen) {
-  background-image: url("option-selected.webp");
-  filter: brightness(1.13);
+  color: #fff3fc;
+  filter: brightness(1.2);
 }
 html[data-skin="meinv"] .choice-option::before { background: none; }
-html[data-skin="meinv"] #qte-progress { stroke: #ecaad3; }
-html[data-skin="meinv"] :is(.qte-key, .suite-orb) {
+html[data-skin="meinv"] .qte-ring {
+  background: url("timing-ring.png") center / contain no-repeat;
+}
+html[data-skin="meinv"] .qte-ring circle:first-child { stroke: #f0c3df52; }
+html[data-skin="meinv"] #qte-progress {
+  stroke: #ff9cce;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px #f88ebc9e);
+}
+html[data-skin="meinv"] .qte-key {
+  border-color: transparent;
+  background: radial-gradient(circle, #23163299 0 54%, transparent 72%);
+  backdrop-filter: none;
+  color: #fff0fa;
+}
+html[data-skin="meinv"] .qte-key:not(:disabled) {
+  align-items: end;
+  padding-bottom: .24em;
+  font-size: max(11px, calc(var(--p) * 18));
+  background: url("timing-center.png") center 44% / 29% auto no-repeat,
+    radial-gradient(circle, #25172fb0 0 54%, transparent 72%);
+}
+html[data-skin="meinv"] .qte-key:is(:hover, :focus-visible):not(:disabled) { filter: brightness(1.2); }
+html[data-skin="meinv"] .suite-orb {
   background: #342749 url("timing-ring.png") center / contain no-repeat;
   border-color: #e4c7e466;
   color: #fff0fa;

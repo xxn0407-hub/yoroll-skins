@@ -111,7 +111,7 @@ html.mobile-ui{--mobile-px:calc(1px * var(--mobile-visual-scale,.8));--mobile-le
 .mobile-ui .time-toggle{min-height:calc(var(--mobile-px)*40);font-size:max(11px,calc(var(--mobile-px)*13));}
 .mobile-ui .qte-widget{gap:calc(var(--mobile-px)*14);left:68%;top:46%;}
 .mobile-ui .qte-ring{width:calc(var(--mobile-px)*100);height:calc(var(--mobile-px)*100);}
-.mobile-ui .qte-key{inset:calc(var(--mobile-px)*16);font-size:max(11px,calc(var(--mobile-px)*30));}
+.mobile-ui .qte-key{inset:var(--qte-key-inset,calc(var(--mobile-px)*16));font-size:max(11px,calc(var(--mobile-px)*30));}
 .mobile-ui .qte-label{font-size:max(11px,calc(var(--mobile-px)*18));}
 .mobile-ui .qte-tip{font-size:max(11px,calc(var(--mobile-px)*12));}
 .mobile-ui .qte-subtitle{font-size:max(11px,calc(var(--mobile-px)*16));bottom:calc(var(--mobile-bottom) + calc(var(--mobile-px)*62));}
@@ -188,7 +188,7 @@ html.mobile-ui[data-ui-orientation=portrait] .choice-options>div{flex:auto;}
 html.mobile-ui[data-ui-orientation=portrait] .choice-option{height:calc(var(--mobile-px)*52);}
 html.mobile-ui[data-ui-orientation=portrait] .qte-widget{left:50%;top:46%;gap:calc(var(--mobile-px)*18);}
 html.mobile-ui[data-ui-orientation=portrait] .qte-ring{width:calc(var(--mobile-px)*128);height:calc(var(--mobile-px)*128);}
-html.mobile-ui[data-ui-orientation=portrait] .qte-key{font-size:max(11px,calc(var(--mobile-px)*38));inset:calc(var(--mobile-px)*21);}
+html.mobile-ui[data-ui-orientation=portrait] .qte-key{font-size:max(11px,calc(var(--mobile-px)*38));inset:var(--qte-key-inset,calc(var(--mobile-px)*21));}
 html.mobile-ui[data-ui-orientation=portrait] .qte-subtitle{bottom:calc(var(--mobile-bottom) + calc(var(--mobile-px)*102));font-size:max(11px,calc(var(--mobile-px)*18));}
 html.mobile-ui[data-ui-orientation=portrait] .pause-menu{top:29%;width:calc(100% - var(--mobile-left) - var(--mobile-right));}
 html.mobile-ui[data-ui-orientation=portrait] .pause-menu h1{font-size:max(11px,calc(var(--mobile-px)*36));margin-bottom:var(--mobile-space-4);}

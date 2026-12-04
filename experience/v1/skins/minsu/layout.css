@@ -141,8 +141,13 @@ html[data-skin="minsu"] .game-frame[data-page="choice"] .choice-panel {
 }
 html[data-skin="minsu"] .choice-options { gap: calc(var(--p) * 90); }
 html[data-skin="minsu"] .game-frame[data-page="qte"] .qte-widget { left: 50%; top: 47%; }
-html[data-skin="minsu"] .qte-ring {
+html[data-skin="minsu"] .qte-ring::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
   background: url("timing-ring.png") center / contain no-repeat;
+  opacity: .44;
+  pointer-events: none;
 }
 html[data-skin="minsu"] .qte-ring::after {
   content: "";
