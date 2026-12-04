@@ -109,7 +109,9 @@
 .tree-layout .node-progress-value { font-size: max(9px, calc(var(--p) * 13)); }
 .tree-wire-center { display: none; }
 .tree-guide { fill: none; }
+.tree-guide > use, .tree-route > use { stroke-dasharray: 1; stroke-dashoffset: inherit; }
 .tree-link { stroke: var(--tree-link-color, #a99f80); stroke-width: 1.45; }
+.tree-guide.is-explored .tree-link { stroke: var(--tree-explored-link-color); }
 .tree-route { stroke: var(--tree-route-color, #e0cda2); stroke-width: 1.8; }
 .tree-origin-line { stroke: var(--tree-link-color, #a99f80); }
 .tree-tools { display: none; }
@@ -118,8 +120,9 @@
 html[data-skin="nocturne"] [data-page="tree"] {
   --tree-back: url("skins/nocturne/tree-back.webp");
   --tree-picture-shade: url("skins/nocturne/tree-card-shade.webp") center / 100% 100% no-repeat;
-  --tree-link-color: #918878b0;
-  --tree-route-color: #e1d2ab;
+  --tree-link-color: #8f8879a6;
+  --tree-explored-link-color: #c6b997;
+  --tree-route-color: #e4d5b2;
 }
 html[data-skin="nocturne"] .game-frame[data-page="tree"] .scene-shade {
   background: radial-gradient(ellipse at 60% 30%, #11191d, #0f1417 72%);
@@ -127,8 +130,9 @@ html[data-skin="nocturne"] .game-frame[data-page="tree"] .scene-shade {
 html[data-skin="nocturne"] .tree-heading .back-button {
   background-size: auto max(19px, calc(var(--p) * 34));
 }
-html[data-skin="nocturne"] .tree-link,
-html[data-skin="nocturne"] .tree-route-light { marker-mid: url("#tree-junction"); }
+html[data-skin="nocturne"] .tree-link { marker-mid: url("#tree-junction"); }
+html[data-skin="nocturne"] .tree-guide.is-explored .tree-link { marker-mid: url("#tree-junction-explored"); }
+html[data-skin="nocturne"] .tree-route-light { marker-mid: url("#tree-junction-active"); }
 html[data-skin="nocturne"] .tree-node-picture,
 html[data-skin="nocturne"] .tree-node-art::after {
   border-radius: calc(var(--p) * 10);
@@ -190,8 +194,9 @@ html[data-skin="minsu"] [data-page="tree"] {
   --tree-halo: url("skins/minsu/tree-halo.webp");
   --tree-picture-inset: 2.1% 3.1%;
   --tree-picture-background: #221711;
-  --tree-link-color: #65594b90;
-  --tree-route-color: #ac3e27;
+  --tree-link-color: #554938ba;
+  --tree-explored-link-color: #9b3e2d;
+  --tree-route-color: #b04129;
 }
 html[data-skin="minsu"] .game-frame[data-page="tree"] .scene-shade {
   background: url("skins/minsu/scroll.webp") center / cover no-repeat;
@@ -219,13 +224,17 @@ html[data-skin="meinv"] .tree-heading h1 {
 html[data-skin="minsu"] .tree-link {
   marker-start: url("#tree-ink-terminal");
   marker-end: url("#tree-ink-terminal");
-  opacity: .59;
+  stroke-width: 1.9;
+}
+html[data-skin="minsu"] .tree-guide.is-explored .tree-link {
+  marker-start: url("#tree-ink-terminal-explored");
+  marker-end: url("#tree-ink-terminal-explored");
 }
 html[data-skin="minsu"] .tree-route-light {
   marker-start: url("#tree-ink-terminal-active");
   marker-end: url("#tree-ink-terminal-active");
+  stroke-width: 2.35;
 }
-.tree-ink-active { filter: brightness(.62) sepia(1) saturate(7) hue-rotate(327deg); }
 html[data-skin="minsu"] .tree-node.is-locked .tree-node-picture img {
   content: url("skins/minsu/tree-locked.webp");
   opacity: .83;
@@ -257,6 +266,7 @@ html[data-skin="minsu"] .tree-layout .tree-node .node-info {
 }
 html[data-skin="minsu"] .tree-node .node-number { display: none; }
 html[data-skin="minsu"] .tree-node .node-info strong {
+  position: relative;
   grid-area: 1 / 1 / 2 / -1;
   justify-self: center;
   width: 100%;
@@ -309,8 +319,9 @@ html[data-skin="meinv"] [data-page="tree"] {
   --tree-picture-mask: url("skins/meinv/tree-mask.webp");
   --tree-picture-inset: 2% .86%;
   --tree-selection-inset: var(--tree-picture-inset);
-  --tree-link-color: #638bd8;
-  --tree-route-color: #8ee8ff;
+  --tree-link-color: #506f9c;
+  --tree-explored-link-color: #69a8e2;
+  --tree-route-color: #80ddff;
 }
 html[data-skin="meinv"] .game-frame[data-page="tree"] .scene-shade {
   background: url("skins/meinv/tree-bg.webp") center / cover no-repeat, #211c3a;
@@ -346,12 +357,16 @@ html[data-skin="meinv"] .tree-types li::before {
   aspect-ratio: 1;
   background: var(--tree-marker) center / contain no-repeat;
 }
-html[data-skin="meinv"] .tree-link { stroke-width: 4; }
-html[data-skin="meinv"] .tree-route { stroke-width: 4; filter: drop-shadow(0 0 2px #57bbec9d); }
+html[data-skin="meinv"] .tree-link,
+html[data-skin="meinv"] .tree-route {
+  stroke-width: 7.2;
+  stroke-linejoin: round;
+}
+html[data-skin="meinv"] .tree-route { filter: drop-shadow(0 0 2px #57bbec9d); }
 html[data-skin="meinv"] .tree-wire-center {
   display: inline;
-  stroke: #202347;
-  stroke-width: 1.55;
+  stroke: #211f3f;
+  stroke-width: 3.25;
 }
 html[data-skin="meinv"] .tree-node-art::before { z-index: 0; }
 html[data-skin="meinv"] .tree-node-art::after { filter: drop-shadow(0 0 2px #b8eefa); }
@@ -476,8 +491,9 @@ html[data-skin="zh"] [data-page="tree"] {
   --tree-picture-inset: 4.7% 4.5%;
   --tree-picture-mask: url("skins/zh/node-mask.webp");
   --tree-picture-background: #b09b75;
-  --tree-link-color: #8a6a3cb5;
-  --tree-route-color: #bd8e3c;
+  --tree-link-color: #99743c9e;
+  --tree-explored-link-color: #b39458;
+  --tree-route-color: #9c773a;
 }
 html[data-skin="zh"] .game-frame[data-page="tree"] .scene-shade {
   background: url("skins/zh/scroll.webp") center / cover no-repeat;
@@ -492,6 +508,13 @@ html[data-skin="zh"] .tree-back-label {
   margin-left: 44%;
   color: #f4d6a0;
   font: 500 max(12px, calc(var(--p) * 20)) / 1 "Songti SC", serif;
+}
+html[data-skin="zh"] .tree-link { stroke-width: 2.1; }
+html[data-skin="zh"] .tree-route { stroke-width: 3.8; stroke-linecap: round; }
+html[data-skin="zh"] .tree-route .tree-wire-center {
+  display: inline;
+  stroke: #f2d893;
+  stroke-width: 2.2;
 }
 html[data-skin="zh"] .tree-node-art .node-lock { background-color: #38281566; border-color: #f6dfad99; }
 html[data-skin="zh"] .tree-node-open {

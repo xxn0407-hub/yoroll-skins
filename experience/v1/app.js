@@ -560,14 +560,21 @@ function treeView(){
  const byId=new Map(graph.nodes.map(node=>[node.id,node]));
  const root=graph.nodes.find(node=>!graph.edges.some(edge=>edge[1]===node.id));
  const artwork=storyTree.artworkSize(skin);
- const definitions=[],links=[];
+ const definitions=[],guides=[],exploredGuides=[],routes=[];
  for(const [from,to] of graph.edges){
   outgoing.set(from,outgoing.get(from)+1);
   const id=`tree-wire-${from}-${to}`;
-  const target=byId.get(to);
+  const source=byId.get(from),target=byId.get(to);
+  const explored=storyTree.canPlay(source)&&storyTree.canPlay(target);
   const active=state.path.some((node,index)=>node===from&&state.path[index+1]===to);
-  definitions.push(`<path id="${id}" data-tree-from="${from}" data-tree-to="${to}" pathLength="1" d="${storyTree.linkPath(byId.get(from),target,skin)}"/>`);
-  links.push(`<g class="tree-guide" data-enter="tree-connection" data-tree-depth="${target.column}"><use class="tree-link" href="#${id}"/><use class="tree-wire-center" href="#${id}"/></g><g class="tree-route ${active?'is-active':''}" data-tree-route="${from}-${to}"><use class="tree-route-light" href="#${id}"/><use class="tree-wire-center" href="#${id}"/></g>`);
+  definitions.push(`<path id="${id}" data-tree-from="${from}" data-tree-to="${to}" pathLength="1" d="${storyTree.linkPath(source,target,skin)}"/>`);
+  const guideLayer=explored?exploredGuides:guides;
+  guideLayer.push(`<g class="tree-guide${explored?' is-explored':''}" data-enter="tree-connection" data-tree-depth="${target.column}">
+   <use class="tree-link" href="#${id}"/><use class="tree-wire-center" href="#${id}"/>
+  </g>`);
+  routes.push(`<g class="tree-route${active?' is-active':''}" data-tree-route="${from}-${to}">
+   <use class="tree-route-light" href="#${id}"/><use class="tree-wire-center" href="#${id}"/>
+  </g>`);
  }
  const nodes=graph.nodes.map(node=>{
   const active=node.id===state.node,onRoute=state.path.includes(node.id);
@@ -578,9 +585,25 @@ function treeView(){
   return `<div class="tree-node-cell ${node.locked?'is-locked':''}" style="--node-x:${node.x};--node-y:${node.y}" data-enter="node" data-tree-depth="${node.column}" data-tree-row="${node.row}"><button class="tree-node ${active?'is-selected':''} ${onRoute?'is-route':''} ${node.locked?'is-locked':'is-explored'}" data-story-node="${node.id}" aria-pressed="${active}" aria-disabled="${node.locked}" ${node.locked?'disabled':''} tabindex="${active&&!node.locked?0:-1}" aria-label="片段 ${node.id}，${node.name}，${node.locked?'未探索，已锁定':`游玩进度 ${node.progress}%，已探索，点击从此处开始`}"><span class="tree-node-art" aria-hidden="true"><span class="tree-node-halo"></span><span class="tree-node-picture"><img src="${node.cover}" alt="" draggable="false"></span>${mark}</span><span class="node-info"><span class="node-number" aria-hidden="true">${node.id}</span><strong>${node.name}</strong>${storyProgressMarkup(node)}</span></button>${node.locked?'':storyDustMarkup()}</div>`;
  }).join('');
  const header=`<div class="back-heading tree-heading" data-enter="heading"><button class="icon-button back-button" data-route="chapters" aria-label="返回章节选择">${icon('back-filled')}<span class="tree-back-label" aria-hidden="true">返回</span></button><h1>剧情树</h1></div><ul class="tree-types" aria-label="节点类型" data-enter="meta"><li data-node-type="ending">章节结束</li><li data-node-type="milestone">重要节点</li><li data-node-type="special-ending">特殊结局</li></ul>`;
- const inkTerminal=(id,active)=>`<marker id="${id}" viewBox="0 0 15 11" refX="7.5" refY="5.5" markerWidth="12" markerHeight="8.8" markerUnits="userSpaceOnUse"><image ${active?'class="tree-ink-active"':''} href="skins/minsu/tree-terminal.webp" width="15" height="11"/></marker>`;
- const marks=`<marker id="tree-junction" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.8" fill="#111619" stroke="#d6c7ab" stroke-width="1.25"/></marker>${inkTerminal('tree-ink-terminal',false)}${inkTerminal('tree-ink-terminal-active',true)}`;
- return `${header}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支" aria-describedby="tree-controls-desc"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height};--tree-art-width:${artwork.width};--tree-art-height:${artwork.height}"><svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true"><defs>${marks}${definitions.join('')}</defs><path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x+(layout.nodeWidth-artwork.width)/2}"/>${links.join('')}</svg>${nodes}</div></div></div></div><div class="tree-tools" data-enter="footer"><div class="tree-exploration"><span>探索度</span><strong>${exploration}%</strong><span class="small-progress" role="progressbar" aria-label="探索度" aria-valuenow="${exploration}" aria-valuemin="0" aria-valuemax="100"><span style="width:${exploration}%"></span></span></div>${button('当前位置','tree-recenter','btn-small')}</div><p class="sr-only" id="tree-controls-desc">拖动浏览，方向键选择已探索片段，按回车从选中片段继续，按 Esc 返回。</p><div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
+ const junction=(id,stroke)=>`<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.1" fill="#111619" stroke="${stroke}" stroke-width="1.35"/></marker>`;
+ const inkTerminal=(id,fill)=>`<marker id="${id}" viewBox="0 0 15 11" refX="7.5" refY="5.5" markerWidth="14" markerHeight="10.27" markerUnits="userSpaceOnUse"><rect width="15" height="11" fill="${fill}" mask="url(#tree-ink-shape)"/></marker>`;
+ const marks=`
+  ${junction('tree-junction','#827b6d')}
+  ${junction('tree-junction-explored','#c6b99a')}
+  ${junction('tree-junction-active','#e4d5b2')}
+  <mask id="tree-ink-shape" x="0" y="0" width="15" height="11" maskUnits="userSpaceOnUse" mask-type="alpha">
+   <image href="skins/minsu/tree-terminal.webp" width="15" height="11"/>
+  </mask>
+  ${inkTerminal('tree-ink-terminal','#554938')}
+  ${inkTerminal('tree-ink-terminal-explored','#9b3e2d')}
+  ${inkTerminal('tree-ink-terminal-active','#b04129')}
+ `;
+ const connections=`<svg class="tree-connections" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true">
+  <defs>${marks}${definitions.join('')}</defs>
+  <path class="tree-origin-line" d="M ${root.x-13} ${root.y+layout.nodeHeight/2} H ${root.x+(layout.nodeWidth-artwork.width)/2}"/>
+  ${guides.join('')}${exploredGuides.join('')}${routes.join('')}
+ </svg>`;
+ return `${header}<div class="tree-layout"><div class="tree-graph" role="group" aria-label="第 ${chapter.number} 章的剧情分支"><div class="tree-viewport" aria-label="可拖动浏览的剧情分支" aria-describedby="tree-controls-desc"><div class="tree-board" style="--tree-board-width:${layout.width};--tree-board-height:${layout.height};--tree-art-width:${artwork.width};--tree-art-height:${artwork.height}">${connections}${nodes}</div></div></div></div><div class="tree-tools" data-enter="footer"><div class="tree-exploration"><span>探索度</span><strong>${exploration}%</strong><span class="small-progress" role="progressbar" aria-label="探索度" aria-valuenow="${exploration}" aria-valuemin="0" aria-valuemax="100"><span style="width:${exploration}%"></span></span></div>${button('当前位置','tree-recenter','btn-small')}</div><p class="sr-only" id="tree-controls-desc">拖动浏览，方向键选择已探索片段，按回车从选中片段继续，按 Esc 返回。</p><div class="sr-only" id="tree-announcement" role="status" aria-live="polite"></div>`;
 }
 
 function syncStoryTreeSkin(board,graph){

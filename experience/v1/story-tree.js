@@ -129,15 +129,23 @@ window.YorollStoryTree = (() => {
  }
  function linkPath(from,to,skin){
   const inset=(layout.nodeWidth-artworkSize(skin).width)/2;
-  const sx=from.x+layout.nodeWidth-inset-.6,sy=from.y+layout.nodeHeight/2;
-  const ex=to.x+inset+.6,ey=to.y+layout.nodeHeight/2;
+  const terminalGap=skin==='minsu'?6:-.6;
+  const sx=from.x+layout.nodeWidth-inset+terminalGap,sy=from.y+layout.nodeHeight/2;
+  const ex=to.x+inset-terminalGap,ey=to.y+layout.nodeHeight/2;
   const lane=from.layerSize>1?.25+.5*from.row/(from.layerSize-1):.5;
   const mx=sx+(ex-sx)*lane;
   if(sy===ey)return `M ${sx} ${sy} H ${ex}`;
   if(skin==='zh')return `M ${sx} ${sy} C ${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;
-  if(skin!=='meinv')return `M ${sx} ${sy} H ${mx} V ${ey} H ${ex}`;
-  const sign=Math.sign(ey-sy),r=7;
-  return `M ${sx} ${sy} H ${mx-r} Q ${mx} ${sy} ${mx} ${sy+sign*r} V ${ey-sign*r} Q ${mx} ${ey} ${mx+r} ${ey} H ${ex}`;
+  const sign=Math.sign(ey-sy);
+  if(skin==='minsu'){
+   const corner=4;
+   return `M ${sx} ${sy} H ${mx-corner} L ${mx} ${sy+sign*corner} V ${ey-sign*corner} L ${mx+corner} ${ey} H ${ex}`;
+  }
+  if(skin==='meinv'){
+   const radius=10;
+   return `M ${sx} ${sy} H ${mx-radius} Q ${mx} ${sy} ${mx} ${sy+sign*radius} V ${ey-sign*radius} Q ${mx} ${ey} ${mx+radius} ${ey} H ${ex}`;
+  }
+  return `M ${sx} ${sy} H ${mx} V ${ey} H ${ex}`;
  }
  function revealPosition(graph,node,viewport,current={x:0,y:0},{center=false,margin=28,size={width:layout.nodeWidth,height:layout.nodeHeight}}={}){
   const axis=(start,size,visible,offset,total)=>{
