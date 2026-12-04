@@ -7,7 +7,7 @@ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)'),enterAnima
 const TOAST_MOTION={duration:2600,surfaceEnter:440,contentDelay:140,contentEnter:280,contentExitStart:2050,contentExit:170,surfaceExitStart:2140};
 const MODAL_CLOSE_TIMING={content:110,lead:80,veil:200};
 let toastMotion=null,modalPreviousFocus=null,modalCloseMotion=null,confirmAction=null;
-const button=(label,action,kind='')=>`<button class="btn ${kind} ${kind.includes('btn-primary')?'btn-glass':''}" data-action="${action}">${label}</button>`;
+const button=(label,action,kind='')=>`<button class="btn ${kind}" data-action="${action}">${label}</button>`;
 function enter(el,{y=18,delay=0,duration=620}={}){if(!el||motionPreference.matches)return;const a=el.animate([{opacity:0,transform:`translate3d(0,${y}px,0)`},{opacity:1,transform:'none'}],{duration,delay,fill:'both',easing:'cubic-bezier(.16,1,.3,1)'});enterAnimations.add(a);a.finished.then(()=>{enterAnimations.delete(a);a.cancel();}).catch(()=>{});}
 function toast(message){
  const el=$('#toast'),wasVisible=el.dataset.toastActive==='true';

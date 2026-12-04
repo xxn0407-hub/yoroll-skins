@@ -160,7 +160,7 @@ html[data-skin="zh"] .chapter-actions {
   gap: calc(var(--p) * 31);
   flex-direction: row-reverse;
 }
-html[data-skin="zh"] .chapter-actions .btn:not(.btn-primary) { --zh-button: url("action-cinnabar.webp"); }
+html[data-skin="zh"] .chapter-actions .btn:not(.btn-primary) { --action-art: url("skins/zh/action-cinnabar.webp"); }
 
 html[data-skin="zh"] .game-frame:is([data-page="settings"], [data-page="pause"]) .scene-shade {
   background: linear-gradient(0deg, #2a150fb2, #2b160f23 78%), url("silk.webp") center / cover no-repeat;
@@ -199,8 +199,7 @@ html[data-skin="zh"] .settings-layout .select-button {
   border-color: #d7a67465;
 }
 html[data-skin="zh"] [data-page="settings"] [data-action="reset-settings"] {
-  background-image: url("settings-reset.webp");
-  background-size: contain;
+  --action-art: url("skins/zh/settings-reset.webp");
 }
 html[data-skin="zh"] [data-page="pause"] :is(.pause-list button, .page-footer) { color: #edd2aa; }
 
@@ -274,8 +273,6 @@ html[data-skin="zh"] .game-frame[data-page="result"] .result-actions {
   justify-content: center;
   gap: calc(var(--p) * 37);
 }
-html[data-skin="zh"] .result-actions .btn,
-html[data-skin="zh"] .result-actions .btn.btn-glass::after { background-size: contain; }
 html[data-skin="zh"] .failure-layout {
   inset: 22% var(--safe) 15%;
   width: auto;

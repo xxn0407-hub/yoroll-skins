@@ -78,26 +78,17 @@ html[data-skin="meinv"] :is(.back-button, .suite-top .back-btn) svg {
   background: url("back-glow.webp") left center / contain no-repeat;
 }
 html[data-skin="meinv"] :is(.back-button, .suite-top .back-btn) svg > * { opacity: 0; }
-html[data-skin="meinv"] .btn:not(.btn-primary, .btn-glass) {
+html[data-skin="meinv"] .btn {
+  --action-art: url("skins/meinv/button-blue.webp");
+  --action-art-inset: -30% -6% -8%;
+  --action-art-size: 100% auto;
   color: var(--text);
-  background: url("button-blue.webp") center / 100% 100% no-repeat;
-  border-color: transparent;
-  box-shadow: none;
 }
-html[data-skin="meinv"] .btn:is(.btn-primary, .btn-glass) {
+html[data-skin="meinv"] .btn.btn-primary {
+  --action-art: url("skins/meinv/button-rose.webp");
   color: #fff0f9;
-  background: url("button-rose.webp") center / 100% 100% no-repeat;
-  border-color: transparent;
-  box-shadow: none;
   text-shadow: 0 0 7px #ee88c47d;
 }
-html[data-skin="meinv"] .btn.btn-glass { animation-name: none; }
-html[data-skin="meinv"] .btn.btn-glass::before { background: none; }
-html[data-skin="meinv"] .btn.btn-glass::after {
-  background: url("button-rose.webp") center / 100% 100% no-repeat;
-  filter: brightness(1.24);
-}
-html[data-skin="meinv"] .btn:is(:hover, :focus-visible) { filter: brightness(1.16); }
 
 /* Chapter rail and tree use the same card sizes and scroll surfaces. */
 html[data-skin="meinv"] .game-frame[data-page="chapters"] .scene-shade {
@@ -163,7 +154,7 @@ html[data-skin="meinv"] .modal .modal-actions .btn::before {
   transition: filter .3s var(--soft);
   pointer-events: none;
 }
-html[data-skin="meinv"] .modal .modal-actions .btn::after { content: none; }
+html[data-skin="meinv"] .modal .modal-actions .btn:focus-visible { outline: none; }
 html[data-skin="meinv"] .modal .modal-actions .btn:is(:hover, :focus-visible)::before { filter: brightness(1.23); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-skin="meinv"] .modal .modal-actions [data-action="modal-confirm"]::before {

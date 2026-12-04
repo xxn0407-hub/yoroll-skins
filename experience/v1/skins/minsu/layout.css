@@ -84,10 +84,6 @@ html[data-skin="minsu"] .chapter-browser .chapter-summary {
 }
 html[data-skin="minsu"] .chapter-browser .chapter-info { text-align: right; width: min(100%, calc(var(--p) * 590)); }
 html[data-skin="minsu"] .chapter-browser .small-progress { margin-inline-start: auto; }
-html[data-skin="minsu"] .chapter-actions [data-route="tree"] {
-  background-image: url("confirm-brush.webp");
-  color: #f4e0be;
-}
 html[data-skin="minsu"] [data-page="chapters"] .back-button svg {
   background-image: url("back-brush.webp");
 }
@@ -204,8 +200,6 @@ html[data-skin="minsu"] .gameover-copy {
 html[data-skin="minsu"] .game-frame[data-page="gameover"] .scene { filter: brightness(.8); }
 html[data-skin="minsu"] .gameover-layout { justify-content: flex-start; }
 html[data-skin="minsu"] .gameover-actions { position: relative; inset: auto; translate: none; margin-top: auto; }
-html[data-skin="minsu"] .result-actions .btn,
-html[data-skin="minsu"] .result-actions .btn.btn-glass::after { background-size: contain; }
 html[data-skin="minsu"] :is(.result-layout h1, .gameover-heading h1) [data-title-skin="minsu"]::after {
   content: "";
   display: inline-block;

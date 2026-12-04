@@ -7,7 +7,6 @@ html[data-skin="zh"] {
   --line: #dfb77c52;
   --zh-serif: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif;
   --zh-shadow: #25150e;
-  --zh-primary: url("action-cinnabar.webp");
   --zh-secondary: url("choice-normal.webp");
   --zh-hover: url("choice-hover.webp");
   --zh-rule: url("choice-rule.webp");
@@ -93,30 +92,12 @@ html[data-skin="zh"] :is(.back-button, .suite-top .back-btn) svg {
 html[data-skin="zh"] :is(.back-button, .suite-top .back-btn) svg > * { visibility: hidden; }
 
 html[data-skin="zh"] .btn {
-  --zh-button: var(--zh-secondary);
-  background: var(--zh-button) center / 100% 100% no-repeat;
+  --action-art: url("skins/zh/choice-normal.webp");
   color: var(--text);
-  border-color: transparent;
-  box-shadow: none;
   text-shadow: 0 1px 4px var(--zh-shadow);
 }
-html[data-skin="zh"] .btn.btn-primary { --zh-button: var(--zh-primary); }
-html[data-skin="zh"] .chapter-actions .btn-primary { --zh-button: url("action-jade.webp"); }
-html[data-skin="zh"] .btn.btn-glass {
-  --glass-light-max: .73;
-  animation-name: none;
-  backdrop-filter: none;
-}
-html[data-skin="zh"] .btn.btn-glass::before { background: none; }
-html[data-skin="zh"] .btn.btn-glass::after {
-  background: var(--zh-button) center / 100% 100% no-repeat;
-  filter: brightness(1.24);
-}
-html[data-skin="zh"] .btn:is(:hover, :focus-visible) {
-  background: var(--zh-button) center / 100% 100% no-repeat;
-  border-color: transparent;
-  filter: brightness(1.18);
-}
+html[data-skin="zh"] .btn.btn-primary { --action-art: url("skins/zh/action-cinnabar.webp"); }
+html[data-skin="zh"] .chapter-actions .btn-primary { --action-art: url("skins/zh/action-jade.webp"); }
 
 /* Use the supplied silk and scroll at the template's existing content bounds. */
 html[data-skin="zh"] .game-frame[data-page="chapters"] .scene-shade {
@@ -186,8 +167,9 @@ html[data-skin="zh"] .modal .modal-actions [data-action="modal-confirm"] {
   border-color: #f5e7cbb8;
   box-shadow: inset 0 0 calc(var(--p) * 12) #f4e6c638;
 }
-html[data-skin="zh"] .modal .modal-actions [data-action="modal-confirm"]::after {
-  background: linear-gradient(180deg, #fbf1d762, transparent 45%, #f4e2be42);
+html[data-skin="zh"] .modal .modal-actions .btn:is(:hover, :focus-visible) {
+  filter: brightness(1.18);
+  outline: none;
 }
 html[data-skin="zh"] .toast-material {
   background: url("toast-neutral.webp") center / 100% 100% no-repeat;

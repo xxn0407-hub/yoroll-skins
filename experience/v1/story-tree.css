@@ -468,10 +468,11 @@ html[data-skin="meinv"] .tree-exploration .small-progress span {
   box-shadow: none;
 }
 html[data-skin="meinv"] .tree-tools > .btn {
+  --action-art: url("skins/meinv/tree-recenter.webp");
+  --action-art-inset: 0;
+  --action-art-size: 100% 100%;
   pointer-events: auto;
-  background: url("skins/meinv/tree-recenter.webp") center / 100% 100% no-repeat;
   min-width: max(91px, calc(var(--p) * 177));
-  border-color: transparent;
   font-size: max(11px, calc(var(--p) * 18));
 }
 html[data-skin="meinv"] .tree-tools > button::before {

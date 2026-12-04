@@ -68,34 +68,17 @@ html[data-skin="minsu"] :is(.back-button, .suite-top .back-btn) svg {
 }
 html[data-skin="minsu"] :is(.back-button, .suite-top .back-btn) svg > * { opacity: 0; }
 
-html[data-skin="minsu"] .btn:not(.btn-primary, .btn-glass) {
-  background: url("choice-ink.webp") center / 100% 100% no-repeat;
-  border-color: transparent;
+html[data-skin="minsu"] .btn {
+  --action-art: url("skins/minsu/choice-ink.webp");
+  --action-hover-art: url("skins/minsu/choice-focus.webp");
   color: var(--text);
 }
 
-html[data-skin="minsu"] .btn:is(.btn-primary, .btn-glass) {
-  background: url("confirm-brush.webp") center / 100% 100% no-repeat;
-  border-color: transparent;
+html[data-skin="minsu"] .btn.btn-primary {
+  --action-art: url("skins/minsu/confirm-brush.webp");
+  --action-hover-art: var(--action-art);
   color: #fff0d5;
-  box-shadow: none;
   text-shadow: 0 1px 4px #170702;
-}
-
-html[data-skin="minsu"] .btn:not(.btn-primary, .btn-glass):is(:hover, :focus-visible) {
-  background-image: url("choice-focus.webp");
-  box-shadow: none;
-}
-
-html[data-skin="minsu"] .btn.btn-glass { animation-name: none; }
-html[data-skin="minsu"] .btn.btn-glass::before { background: none; }
-html[data-skin="minsu"] .btn.btn-glass::after {
-  background: url("confirm-brush.webp") center / 100% 100% no-repeat;
-  filter: brightness(1.22) saturate(1.12);
-}
-html[data-skin="minsu"] .btn:is(.btn-primary, .btn-glass):is(:hover, :focus-visible) {
-  box-shadow: none;
-  filter: brightness(1.2);
 }
 
 /* Chapter rail and story tree */
@@ -107,7 +90,9 @@ html[data-skin="minsu"] .chapter-info h2 { font-family: var(--minsu-serif); }
 html[data-skin="minsu"] .chapter-info .chapter-desc { color: #e0c8a6; }
 html[data-skin="minsu"] .small-progress span { background: var(--minsu-red); }
 html[data-skin="minsu"] .chapter-actions .btn[data-route="tree"] {
-  background-image: url("tree-brush.webp");
+  --action-art: url("skins/minsu/tree-brush.webp");
+  --action-hover-art: var(--action-art);
+  color: #f4e0be;
 }
 html[data-skin="minsu"] .chapter-card {
   border-color: #827766a1;
@@ -193,10 +178,10 @@ html[data-skin="minsu"] .modal .modal-actions .btn {
   color: #f8e9d1;
   box-shadow: none;
 }
-html[data-skin="minsu"] .modal .modal-actions .btn.btn-glass::after { content: none; }
 html[data-skin="minsu"] .modal-actions .btn[data-action="modal-cancel"] { filter: brightness(.88); }
 html[data-skin="minsu"] .modal .modal-actions .btn:is(:hover, :focus-visible) {
   filter: brightness(1.2);
+  outline: none;
 }
 
 html[data-skin="minsu"] .toast { color: #f2dfbd; }

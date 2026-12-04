@@ -82,6 +82,44 @@ html:is([data-skin="minsu"], [data-skin="zh"], [data-skin="meinv"]) .chapter-ind
 .chapter-artwork { display: contents; }
 .saves-layout .section-line { justify-content: flex-end; }
 
+/* Draw supplied artwork once under the label. Artwork URLs resolve relative to this sheet. */
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .btn:where(:not(.modal-actions .btn)) {
+  isolation: isolate;
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .btn:where(:not(.modal-actions .btn)):is(:hover, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .btn:where(:not(.modal-actions .btn))::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--action-art-inset, 0);
+  background: var(--action-art) center / var(--action-art-size, contain) no-repeat;
+  pointer-events: none;
+  transition: background-image .28s var(--soft), filter .28s var(--soft);
+}
+html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .btn:where(:not(.modal-actions .btn)):is(:hover, :focus-visible):not(:disabled)::after {
+  background-image: var(--action-hover-art, var(--action-art));
+  filter: brightness(1.22);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-skin="minsu"], [data-skin="meinv"], [data-skin="zh"]) .btn.btn-primary:where(:not(.modal-actions .btn, :disabled))::after {
+    animation: action-art-breathe 4.6s ease-in-out infinite;
+  }
+}
+@keyframes action-art-breathe {
+  0%, 100% { opacity: .84; }
+  50% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .affinity-art,
   .affinity-art img { transition: none; }
